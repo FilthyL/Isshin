@@ -121,7 +121,7 @@ button.go:hover{background:#ff8466}
 .bar .v{font-variant-numeric:tabular-nums;text-align:right;color:var(--mute);font-size:14px;white-space:nowrap}
 .bar .v b{color:var(--ink);font-weight:500}
 .bar small{color:var(--mute);font-size:13px}
-@media(max-width:520px){.bar{grid-template-columns:minmax(0,1fr) auto;row-gap:2px}.bar>span:first-child{grid-column:1/-1}}
+@media(max-width:520px){.bar{grid-template-columns:minmax(0,1fr) 6.6em;row-gap:2px}.bar>span:first-child{grid-column:1/-1}}
 @media(prefers-reduced-motion:reduce){.bar .t i,.depth i i{transition:none}}
 .grp{margin:22px 0 8px;color:var(--mute);font-size:14px}
 .key{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px;color:var(--mute);margin-top:14px}
@@ -272,7 +272,7 @@ footer{padding:26px max(5vw,16px) 44px;color:var(--mute);font-size:14px;border-t
         <li>Each of 14 symptoms is on or off. That is the DSM list, with sleep, appetite, weight and movement split into opposites. Each simulated day, every symptom has a 15% chance to reconsider. It switches on with a probability that rises with life stress and with pushes from linked symptoms that are already on.</li>
         <li>Links are symmetric, so the model is an Ising-type network. Its long-run behaviour is computed exactly by visiting all 16,384 symptom patterns in Gray-code order. The landscape is −log P(number of symptoms on), so stress tilts it in a straight line.</li>
         <li>Valley depth is the barrier, in log-odds, to leaving. The waiting time to escape grows roughly exponentially with it, which is why a valley a few units deep can hold someone for years.</li>
-        <li>All crowd simulations run in background threads on your device, about 5 million simulated person-days a second.</li>
+        <li>All crowd simulations run in background threads on your own device, at several million simulated person-days a second on a typical laptop. On slow hardware the page switches to a lighter way of drawing by itself.</li>
       </ul>
     </div>
     <div>
