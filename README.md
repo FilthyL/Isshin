@@ -1,5 +1,9 @@
 # One thing at a time
 
+**Live:** https://claude.ai/artifact/9kafPQzizxL7gmwuktcQzN
+
+The link is private: it opens only for the owner's Claude account, and saves to that account. To run your own copy anywhere else, see [Run it](#run-it).
+
 A personal focus tracker for games, series, movies and books. You hold **one of each, and only one**, until you finish it or write down why you're letting it go.
 
 It's built for one person. There are no recommendations, no feed and no streak to lose.
