@@ -36,10 +36,10 @@ function heldSlot(m, g, today, ready) {
         ${raw(enso(seed, progress))}
         ${g.cover
           ? html`<button type="button" class="flip${flipped.has(m.id) ? ' on' : ''}" data-flip="${m.id}" aria-pressed="${flipped.has(m.id)}" aria-label="Flip to see the ${m.id === 'book' || m.id === 'manga' ? 'cover' : 'poster'}">
-              <span class="face front"><b class="days">${days.toLocaleString()}</b><span>${days === 1 ? 'day held' : 'days held'}</span></span>
+              <span class="face front"><b class="days">${days.toLocaleString()}</b><span>${days === 1 ? 'day in' : 'days in'}</span></span>
               <span class="face back"><img src="${g.cover}" alt="" loading="lazy" referrerpolicy="no-referrer"></span>
             </button>`
-          : html`<div class="enso-in"><b class="days">${days.toLocaleString()}</b><span>${days === 1 ? 'day held' : 'days held'}</span></div>`}
+          : html`<div class="enso-in"><b class="days">${days.toLocaleString()}</b><span>${days === 1 ? 'day in' : 'days in'}</span></div>`}
         <div class="enso-seal">${raw(seal('誓', seed, { label: 'Committed' }))}</div>
       </div>
       <h2 class="slot-title">${g.title}</h2>
@@ -61,13 +61,13 @@ function heldSlot(m, g, today, ready) {
 
 function emptySlot(m, waiting, ready) {
   return html`
-  <section class="slot empty" id="slot-${m.id}" data-medium="${m.id}" aria-label="${m.label}: nothing held">
+  <section class="slot empty" id="slot-${m.id}" data-medium="${m.id}" aria-label="${m.label}: nothing yet">
     ${spine(m)}
     <div class="stage">
       <p class="kind">${m.label}</p>
       <div class="enso-box ghost">
         ${raw(enso(hash('empty' + m.id), 1))}
-        <div class="enso-in"><span class="none">Nothing held</span></div>
+        <div class="enso-in"><span class="none">Nothing yet</span></div>
       </div>
       ${waiting ? html`<p class="slot-meta">${waiting.toLocaleString()} waiting</p>` : ''}
       <div class="slot-actions">
@@ -82,9 +82,9 @@ function emptySlot(m, waiting, ready) {
 export function renderFocus(root, state, { ready, current }) {
   const today = dayKey();
   const s = stats(state.log, state.slots, today);
-  $('#today-line').textContent = `${todayLine()} · ${s.held} of ${MEDIA.length} held`;
+  $('#today-line').textContent = `${todayLine()} · ${s.held} of ${MEDIA.length} going`;
   $('#rail').innerHTML = MEDIA.map((m) => html`
-    <button type="button" data-goto="${m.id}" class="${state.slots[m.id] ? 'is-held' : ''}" ${m.id === current ? raw('aria-current="true"') : ''} aria-label="${`${m.label}: ${state.slots[m.id] ? state.slots[m.id].title : 'nothing held'}`}">
+    <button type="button" data-goto="${m.id}" class="${state.slots[m.id] ? 'is-held' : ''}" ${m.id === current ? raw('aria-current="true"') : ''} aria-label="${`${m.label}: ${state.slots[m.id] ? state.slots[m.id].title : 'nothing yet'}`}">
       <span class="r-jp">${m.jp}</span><span class="r-en">${m.label}</span>
     </button>`).join('');
   const m = MEDIA.find((x) => x.id === current) || MEDIA[0];

@@ -59,7 +59,7 @@ test('store: one thing per medium, finish and let go round trip', async () => {
   await s.hold({ ...s.state.pile.game[0], fromPile: true });
   assert.equal(s.state.slots.game.title, 'Elden Ring');
   assert.equal(s.state.pile.game.length, 1, 'held item leaves the pile');
-  assert.throws(() => s.hold(item('Hollow Knight')), /already held/);
+  assert.throws(() => s.hold(item('Hollow Knight')), /already have one/);
 
   await s.checkin('game');
   assert.equal(s.state.slots.game.checkins.length, 1);

@@ -16,7 +16,7 @@ export function createStore(initial, adapter) {
   };
   const slotOf = (medium) => {
     const g = state.slots[medium];
-    if (!g) throw new Error(`No ${MEDIA_BY_ID[medium].label.toLowerCase()} is being held.`);
+    if (!g) throw new Error(`No ${MEDIA_BY_ID[medium].label.toLowerCase()} is going right now.`);
     return g;
   };
 
@@ -28,7 +28,7 @@ export function createStore(initial, adapter) {
 
     // Commit to one thing. Only possible when nothing of that medium is held.
     hold(item) {
-      if (state.slots[item.medium]) throw new Error('Something is already held here. Finish it or let it go first.');
+      if (state.slots[item.medium]) throw new Error('You already have one here. Finish it or let it go first.');
       const goal = m.startGoal(item);
       const pile = goal.fromPile ? m.withoutKey(state.pile[item.medium], item.key) : state.pile[item.medium];
       return commit({ ...state, slots: { ...state.slots, [item.medium]: goal }, pile: { ...state.pile, [item.medium]: pile } },

@@ -12,7 +12,7 @@ export function renderLedger(state, filter) {
   $('#totals').innerHTML = html`
     <div><b>${s.finished}</b><span>finished</span></div>
     <div><b>${s.letGo}</b><span>let go</span></div>
-    <div><b>${s.longest}</b><span>longest, in days</span></div>
+    <div><b>${s.longest}</b><span>longest run, in days</span></div>
     <div><b>${s.finishRate == null ? '–' : Math.round(s.finishRate * 100) + '%'}</b><span>finish rate</span></div>`;
   for (const b of document.querySelectorAll('#ledger-filter button')) b.setAttribute('aria-pressed', String(b.dataset.f === filter));
 

@@ -45,7 +45,7 @@ export function openPicker(store, medium, { onHeld }) {
         <button type="button" class="ac-row${i === active ? ' on' : ''}" data-i="${i}" tabindex="-1">
           <span class="ac-cover">${it.cover ? html`<img src="${it.cover}" alt="" loading="lazy" referrerpolicy="no-referrer">` : html`<i>${it.typed ? '+' : it.title.slice(0, 1)}</i>`}</span>
           <span class="ac-text">
-            <span class="ac-title">${it.typed ? `Hold “${it.title}” as typed` : lead ? html`<b>${it.title.slice(0, n)}</b>${it.title.slice(n)}` : it.title}</span>
+            <span class="ac-title">${it.typed ? `Use “${it.title}” as typed` : lead ? html`<b>${it.title.slice(0, n)}</b>${it.title.slice(n)}` : it.title}</span>
             <span class="ac-meta">${it.typed ? '' : [it.fromPile ? 'Your list' : '', it.year, it.creator].filter(Boolean).join(' · ')}</span>
           </span>
         </button>
@@ -247,7 +247,7 @@ export function ceremony({ kind, title, line, seedKey }) {
   $('#c-enso').innerHTML = enso(seed, done ? 1 : 0.06, 'enso');
   $('#c-seal').innerHTML = seal(done ? '済' : '誓', seed, { label: done ? 'Finished' : 'Committed' });
   $('#c-title').textContent = title;
-  $('#c-word').textContent = done ? 'Finished.' : 'Held.';
+  $('#c-word').textContent = done ? 'Finished.' : 'Begun.';
   $('#c-line').textContent = line;
   el.hidden = false;
   el.classList.remove('play');

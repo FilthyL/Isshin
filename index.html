@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>One thing at a time</title>
-<meta name="claude:search" content="A personal focus tracker that lets you hold only one game, one series, one movie and one book at a time, each shown full screen on its own. You import backlogs from Letterboxd, Steam, Goodreads and others, they stay hidden, and to quit or switch you must write a reason of at least 20 characters. Ink-on-paper Japanese design: a brushstroke 一 mark, Zen ensō circles that close as days pass, and red hanko seals for committing and finishing. Series, anime, manga and books track season, episode or chapter.">
+<meta name="claude:search" content="A personal focus tracker that lets you keep only one game, one series, one movie and one book at a time, each shown full screen on its own. You import backlogs from Letterboxd, Steam, Goodreads and others, they stay hidden, and to quit or switch you must write a reason of at least 20 characters. Ink-on-paper Japanese design: a brushstroke 一 mark, Zen ensō circles that close as days pass, and red hanko seals for committing and finishing. Series, anime, manga and books track season, episode or chapter.">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#f4f3ef" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#141413" media="(prefers-color-scheme: dark)">
@@ -22,7 +22,7 @@
   <a class="brand" href="#focus" aria-label="One thing at a time, home"><span class="brand-enso" data-enso="77"></span><span class="brand-name">one thing at a time</span></a>
   <p class="today-line" id="today-line"></p>
   <nav class="nav" aria-label="Pages">
-    <a href="#focus">Holding</a>
+    <a href="#focus">Now</a>
     <a href="#lists">Lists</a>
     <a href="#ledger">Ledger</a>
   </nav>
@@ -31,8 +31,8 @@
 
 <main id="main">
 
-<section class="page focus" id="page-focus" aria-label="What I’m holding">
-  <h1 class="sr">What I’m holding</h1>
+<section class="page focus" id="page-focus" aria-label="What I’m on now">
+  <h1 class="sr">What I’m on now</h1>
   <div id="slots"></div>
   <nav class="rail" id="rail" aria-label="Slots"></nav>
 </section>
@@ -121,7 +121,7 @@
       </div>
       <p class="rule" id="pick-rule"></p>
       <div class="pick-where" id="pick-where" hidden><p class="field">Where are you?</p><div class="steppers" id="pick-steps"></div></div>
-      <div class="dlg-actions"><button type="button" class="link" id="pick-back">Back</button><button type="button" class="btn glow" id="pick-hold">Hold it</button></div>
+      <div class="dlg-actions"><button type="button" class="link" id="pick-back">Back</button><button type="button" class="btn glow" id="pick-hold">Start</button></div>
     </div>
     <button type="button" class="dlg-x" data-close aria-label="Close">Close</button>
   </div>
@@ -135,7 +135,7 @@
     <textarea id="letgo-reason" rows="4" maxlength="2000"></textarea>
     <div class="meter" id="letgo-meter" aria-hidden="true"><i></i></div>
     <div class="count-row"><span id="letgo-note"></span><span id="letgo-count"></span></div>
-    <div class="dlg-actions"><button type="button" class="link" data-close>Keep holding it</button><button type="submit" class="btn" id="letgo-go" disabled>Let it go</button></div>
+    <div class="dlg-actions"><button type="button" class="link" data-close>Keep going</button><button type="submit" class="btn" id="letgo-go" disabled>Let it go</button></div>
   </form>
 </dialog>
 
