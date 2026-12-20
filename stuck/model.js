@@ -142,15 +142,19 @@ function StuckModel() {
     return { up, down };
   }
 
+  // Small, fast, seedable PRNG (mulberry32). R.save() returns a seed that
+  // continues the stream exactly where it is, so a run can be replayed.
   function rng(seed) {
     let a = seed >>> 0;
-    return () => {
+    const R = () => {
       a = (a + 0x6D2B79F5) >>> 0;
       let t = a;
       t = Math.imul(t ^ (t >>> 15), t | 1);
       t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
       return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
     };
+    R.save = () => a;
+    return R;
   }
 
   // One simulated day for one person. Returns the number of active symptoms.
@@ -210,68 +214,84 @@ function StuckTasks(M) {
     return { c, people, fell: fell / people, stuck: stuck / people, lines, bad };
   }
 
-  // One person under a slow, steady rise in stress; rolling variance and lag-1
-  // autocorrelation up to two weeks before they tip (or up to stopAt).
-  function ewsOne(c, seed, stopAt, L, W) {
-    const m = M.build(c), R = M.rng(seed), x = M.settle(m, -1, false, R), ser = new Uint8Array(L);
+  // Standard normal draw (Box-Muller).
+  function gauss(R) { let u = 0; while (!u) u = R(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * R()); }
+
+  // One person under a slow, steady rise in stress (from -1 to +2 over L days)
+  // who keeps a daily diary: their symptom count plus self-report noise (sd).
+  // Rolling variance and lag-1 autocorrelation of the diary, in windows of W
+  // days, up to two weeks before they tip (or up to stopAt).
+  function ewsOne(c, seed, stopAt, L, W, sd) {
+    const m = M.build(c), R = M.rng(seed), Rn = M.rng(seed ^ 0x9e3779b9), x = M.settle(m, -1, false, R);
+    const ser = new Uint8Array(L), y = new Float32Array(L);
     let tip = -1, run = 0;
     for (let d = 0; d < L; d++) {
       ser[d] = M.day(m, x, -1 + 3 * d / L, R);
+      y[d] = ser[d] + sd * gauss(Rn);
       run += ser[d]; if (d >= 14) run -= ser[d - 14];
       if (tip < 0 && d >= 13 && run / 14 >= DEP) tip = d;
     }
     const end = stopAt != null ? stopAt : tip > 0 ? tip - 14 : L;
     const v = [], a = [], at = [];
     for (let e = W; e <= end; e += 5) {
-      const mu = mean(ser, e - W, e);
+      const mu = mean(y, e - W, e);
       let vv = 0, cc = 0, prev = 0;
-      for (let i = e - W; i < e; i++) { const z = ser[i] - mu; vv += z * z; if (i > e - W) cc += z * prev; prev = z; }
-      v.push(vv / W); a.push(vv ? cc / vv : 0); at.push(e);
+      for (let i = e - W; i < e; i++) { const z = y[i] - mu; vv += z * z; if (i > e - W) cc += z * prev; prev = z; }
+      if (!(vv > 0)) continue; // autocorrelation is undefined without variation
+      v.push(vv / W); a.push(cc / vv); at.push(e);
     }
-    return { ser, tip, end, v: Float32Array.from(v), a: Float32Array.from(a), at: Int32Array.from(at), tv: M.tau(v), ta: M.tau(a) };
+    return { ser, y, tip, end, sTip: tip > 0 ? -1 + 3 * tip / L : null, v: Float32Array.from(v), a: Float32Array.from(a), at: Int32Array.from(at), tv: M.tau(v), ta: M.tau(a) };
   }
-  // Find a vulnerable person who tips late enough to measure, and a matched
-  // non-vulnerable person over the same window.
-  function ewsPair(cA, cB, seed, L, W) {
+  // A vulnerable person who tips late enough to measure, and a matched
+  // loosely linked person observed over the same window.
+  function ewsPair(cA, cB, seed, L, W, sd) {
     let A, s = seed;
-    do { A = ewsOne(cA, s++, null, L, W); } while ((A.tip < 600 || A.tip > L - 100) && s < seed + 80);
-    return { A, B: ewsOne(cB, seed + 77777, A.end, L, W) };
+    do { A = ewsOne(cA, s++, null, L, W, sd); } while ((A.tip < 600 || A.tip > L - 100) && s < seed + 80);
+    return { A, B: ewsOne(cB, seed + 77777, A.end, L, W, sd) };
   }
-  // Group statistics: how often both indicators clearly rise (tau > 0.3).
-  function ewsGroup(cA, cB, seed, count, L, W) {
-    const g = { n: 0, a: 0, b: 0, tvA: 0, taA: 0, tvB: 0, taB: 0 };
+  // Group statistics: how often both indicators clearly rise (tau > 0.3), and
+  // the average stress at which the vulnerable people tipped.
+  function ewsGroup(cA, cB, seed, count, L, W, sd) {
+    const g = { n: 0, a: 0, b: 0, tvA: 0, taA: 0, tvB: 0, taB: 0, sTip: 0 };
     for (let p = 0; p < count; p++) {
-      const A = ewsOne(cA, seed + p, null, L, W);
+      const A = ewsOne(cA, seed + p, null, L, W, sd);
       if (A.tip < 300) continue;
-      const B = ewsOne(cB, seed + 50000 + p, A.end, L, W);
-      g.n++;
+      const B = ewsOne(cB, seed + 50000 + p, A.end, L, W, sd);
+      g.n++; g.sTip += A.sTip;
       g.a += A.tv > 0.3 && A.ta > 0.3; g.b += B.tv > 0.3 && B.ta > 0.3;
       g.tvA += A.tv; g.taA += A.ta; g.tvB += B.tv; g.taB += B.ta;
     }
     return g;
   }
 
-  // Stuck people get one treatment for D days, then nothing. Every condition
-  // reuses the same people and the same random stream (common random numbers),
-  // so differences between treatments are not sampling noise between groups.
-  function treat(c, spec, D, S0, people, after, seed) {
-    const base = M.build(c);
-    let tm = base;
-    if (spec.cMul) tm = M.build(c * spec.cMul);
-    else if (spec.node != null) { const db = new Float64Array(N); db[spec.node] = spec.k; tm = M.build(c, db); }
-    const dS = spec.dS || 0;
-    let end = 0, later = 0;
-    for (let p = 0; p < people; p++) {
-      const R = M.rng(seed + p * 104729), x = M.settle(base, S0, true, R, 400);
-      let e = 0;
-      for (let d = 0; d < D; d++) { const n = M.day(tm, x, S0 + dS, R); if (d >= D - 14) e += n; }
-      end += e / 14 < DEP;
-      for (let d = 0; d < after; d++) M.day(base, x, S0, R);
-      let a = 0;
-      for (let d = 0; d < 30; d++) a += M.day(base, x, S0, R);
-      later += a / 30 < DEP;
+  // A treatment trial for people p0..p1-1, who all start stuck in depression.
+  // Each spec is one treatment: {node, k} raises one symptom's threshold by k,
+  // {cMul} scales every link, {dS} shifts life stress; it lasts D days, then
+  // stops. Every treatment reuses the same people and the same random stream
+  // (common random numbers), so rows differ only by treatment. Each person is
+  // settled once and replayed for every treatment, which saves most of the work.
+  function treatAll(c, specs, D, S0, p0, p1, after, seed) {
+    const base = M.build(c), k = specs.length, x = new Uint8Array(N);
+    const models = specs.map((sp) => {
+      if (sp.cMul) return M.build(c * sp.cMul);
+      if (sp.node != null) { const db = new Float64Array(N); db[sp.node] = sp.k; return M.build(c, db); }
+      return base;
+    });
+    const end = new Int32Array(k), later = new Int32Array(k);
+    for (let p = p0; p < p1; p++) {
+      const R0 = M.rng(seed + p * 104729), x0 = M.settle(base, S0, true, R0, 400), st = R0.save();
+      for (let j = 0; j < k; j++) {
+        x.set(x0);
+        const R = M.rng(st), tm = models[j], S = S0 + (specs[j].dS || 0);
+        let e = 0, a = 0;
+        for (let d = 0; d < D; d++) { const n = M.day(tm, x, S, R); if (d >= D - 14) e += n; }
+        for (let d = 0; d < after; d++) M.day(base, x, S0, R);
+        for (let d = 0; d < 30; d++) a += M.day(base, x, S0, R);
+        if (e / 14 < DEP) end[j]++;
+        if (a / 30 < DEP) later[j]++;
+      }
     }
-    return { end: end / people, later: later / people };
+    return { n: p1 - p0, end, later };
   }
 
   // Stress rises slowly from S0 to S1 over L days, then falls back over L days.
@@ -302,7 +322,9 @@ function StuckTasks(M) {
     return g;
   }
 
-  return { pulse, ewsOne, ewsPair, ewsGroup, treat, hystPath, hystGroup };
+  const ping = () => 1;
+
+  return { ping, pulse, ewsOne, ewsPair, ewsGroup, treatAll, hystPath, hystGroup };
 }
 
 if (typeof module !== 'undefined') module.exports = { StuckModel, StuckTasks };
