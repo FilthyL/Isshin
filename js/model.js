@@ -1,0 +1,194 @@
+// Pure domain logic: no DOM, no storage. Every function returns new data.
+import { MEDIA, MEDIA_BY_ID, RULES, SCHEMA } from './config.js';
+
+export function emptyState() {
+  return { schema: SCHEMA, slots: {}, log: [], pile: Object.fromEntries(MEDIA.map((m) => [m.id, []])) };
+}
+
+/* ---------- dates (always the viewer's local calendar day) ---------- */
+
+export function dayKey(d = new Date()) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+export function fromDayKey(k) {
+  const [y, m, d] = k.split('-').map(Number);
+  return new Date(y, m - 1, d);
+}
+export function daysBetween(a, b) {
+  return Math.round((fromDayKey(b) - fromDayKey(a)) / 86400000);
+}
+export function daysHeld(goal, today = dayKey()) {
+  return Math.max(1, daysBetween(goal.startedOn, today) + 1);
+}
+export function lastDays(n, today = dayKey()) {
+  const t = fromDayKey(today);
+  return Array.from({ length: n }, (_, i) => dayKey(new Date(t.getFullYear(), t.getMonth(), t.getDate() - (n - 1 - i))));
+}
+
+/* ---------- titles and pile items ---------- */
+
+export function cleanText(s, max = 200) {
+  return String(s ?? '').replace(/\s+/g, ' ').trim().slice(0, max);
+}
+export function normTitle(t) {
+  return String(t ?? '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, ' ').trim();
+}
+export function itemKey(medium, title, year) {
+  return `${medium}:${normTitle(title)}${year ? ':' + year : ''}`;
+}
+export function makeItem({ medium, title, year, creator, source }) {
+  const t = cleanText(title);
+  if (!t || !MEDIA_BY_ID[medium]) return null;
+  const ys = String(year ?? '').trim();
+  const y = /^\d{4}$/.test(ys) ? Number(ys) : null;
+  const item = { medium, title: t, key: itemKey(medium, t, y) };
+  if (y) item.year = y;
+  const c = cleanText(creator, 120);
+  if (c) item.creator = c;
+  if (source) item.source = cleanText(source, 40);
+  return item;
+}
+
+// Add incoming items to a pile. Same title counts as a duplicate unless
+// both copies carry different years (remakes, re-releases).
+export function mergePile(existing, incoming) {
+  const seen = new Map();
+  const note = (it) => {
+    const k = normTitle(it.title);
+    if (!seen.has(k)) seen.set(k, []);
+    seen.get(k).push(it.year || 0);
+  };
+  existing.forEach(note);
+  const pile = existing.slice();
+  let added = 0, skipped = 0;
+  for (const it of incoming) {
+    if (!it) continue;
+    const years = seen.get(normTitle(it.title));
+    if (years && years.some((y) => !y || !it.year || y === it.year)) { skipped++; continue; }
+    pile.push(it); note(it); added++;
+  }
+  return { pile, added, skipped };
+}
+export function withoutKey(pile, key) {
+  return pile.filter((it) => it.key !== key);
+}
+
+// Find pile items for a typed query. Nothing is shown for an empty query:
+// the pile never suggests anything on its own.
+export function searchPile(pile, query, limit = 6) {
+  const q = normTitle(query);
+  if (!q) return [];
+  const words = q.split(' ');
+  const scored = [];
+  for (const it of pile) {
+    const t = normTitle(it.title);
+    if (!words.every((w) => t.includes(w))) continue;
+    scored.push([t === q ? 0 : t.startsWith(q) ? 1 : t.split(' ').some((w) => w.startsWith(words[0])) ? 2 : 3, t.length, it]);
+  }
+  scored.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  return scored.slice(0, limit).map((s) => s[2]);
+}
+
+/* ---------- goals ---------- */
+
+export function newId(prefix) {
+  return prefix + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+}
+export function reasonLength(text) {
+  return cleanText(text, 5000).length;
+}
+export function reasonOk(text) {
+  return reasonLength(text) >= RULES.minReason;
+}
+
+export function startGoal(item, now = new Date()) {
+  const g = { id: newId('g'), medium: item.medium, title: item.title, key: item.key, startedAt: now.toISOString(), startedOn: dayKey(now), checkins: [], fromPile: !!item.fromPile };
+  if (item.year) g.year = item.year;
+  if (item.creator) g.creator = item.creator;
+  if (item.source) g.source = item.source;
+  return g;
+}
+
+export function toggleCheckin(goal, day = dayKey()) {
+  const on = goal.checkins.includes(day);
+  return { ...goal, checkins: on ? goal.checkins.filter((d) => d !== day) : [...goal.checkins, day].sort() };
+}
+
+// Close a goal. Letting go needs a real reason; finishing may carry a note.
+export function endGoal(goal, outcome, { reason, note, now = new Date() } = {}) {
+  if (outcome !== 'finished' && outcome !== 'let-go') throw new Error('Unknown outcome');
+  if (outcome === 'let-go' && !reasonOk(reason)) throw new Error(`A reason needs at least ${RULES.minReason} characters.`);
+  const endedOn = dayKey(now);
+  const e = {
+    id: newId('l'), outcome, medium: goal.medium, title: goal.title, key: goal.key,
+    startedOn: goal.startedOn, endedOn, endedAt: now.toISOString(),
+    days: Math.max(1, daysBetween(goal.startedOn, endedOn) + 1), showedUp: goal.checkins.length,
+  };
+  if (goal.year) e.year = goal.year;
+  if (goal.creator) e.creator = goal.creator;
+  if (outcome === 'let-go') e.reason = cleanText(reason, 2000);
+  const n = cleanText(note, 300);
+  if (n) e.note = n;
+  return e;
+}
+
+// The pile item a goal came from, to put back if it is let go.
+export function goalToItem(goal) {
+  return makeItem({ medium: goal.medium, title: goal.title, year: goal.year, creator: goal.creator, source: goal.source });
+}
+
+/* ---------- reading the ledger ---------- */
+
+export function stats(log, slots = {}, today = dayKey()) {
+  const finished = log.filter((e) => e.outcome === 'finished');
+  const letGo = log.filter((e) => e.outcome === 'let-go');
+  const held = Object.values(slots).filter(Boolean);
+  const longest = Math.max(0, ...finished.map((e) => e.days), ...held.map((g) => daysHeld(g, today)));
+  const closed = finished.length + letGo.length;
+  return {
+    finished: finished.length,
+    letGo: letGo.length,
+    held: held.length,
+    daysFinished: finished.reduce((s, e) => s + e.days, 0),
+    longest,
+    finishRate: closed ? finished.length / closed : null,
+  };
+}
+
+/* ---------- backups ---------- */
+
+export function toBackup(state) {
+  return { app: 'one-thing-at-a-time', schema: SCHEMA, exportedAt: new Date().toISOString(), slots: state.slots, log: state.log, pile: state.pile };
+}
+export function fromBackup(json) {
+  const b = typeof json === 'string' ? JSON.parse(json) : json;
+  if (!b || b.app !== 'one-thing-at-a-time') throw new Error('This is not a One thing at a time backup.');
+  const s = emptyState();
+  for (const m of MEDIA) {
+    const g = b.slots && b.slots[m.id];
+    if (g && g.title && g.startedOn) s.slots[m.id] = { ...g, medium: m.id, checkins: Array.isArray(g.checkins) ? g.checkins : [] };
+    s.pile[m.id] = (b.pile && Array.isArray(b.pile[m.id]) ? b.pile[m.id] : []).map((it) => makeItem({ ...it, medium: m.id })).filter(Boolean);
+  }
+  s.log = (Array.isArray(b.log) ? b.log : []).filter((e) => e && e.id && e.title && MEDIA_BY_ID[e.medium]);
+  return s;
+}
+
+// Plain JSON only: drop undefined values before anything is stored.
+export function plain(v) {
+  return JSON.parse(JSON.stringify(v));
+}
+
+// Make any stored or cached state safe to use (missing parts filled in).
+export function normalize(s) {
+  const out = emptyState();
+  if (!s || typeof s !== 'object') return out;
+  for (const m of MEDIA) {
+    const g = s.slots && s.slots[m.id];
+    if (g && g.title && g.startedOn) out.slots[m.id] = { ...g, checkins: Array.isArray(g.checkins) ? g.checkins : [] };
+    if (s.pile && Array.isArray(s.pile[m.id])) out.pile[m.id] = s.pile[m.id].filter((it) => it && it.title && it.key);
+  }
+  out.log = (Array.isArray(s.log) ? s.log : []).filter((e) => e && e.id && e.title)
+    .sort((a, b) => String(b.endedAt).localeCompare(String(a.endedAt)));
+  return out;
+}

@@ -1,0 +1,10 @@
+{
+  "name": "one-thing-at-a-time",
+  "private": true,
+  "type": "module",
+  "description": "Hold one game, one series, one movie and one book at a time.",
+  "scripts": {
+    "test": "node --test \"test/*.test.js\"",
+    "serve": "python3 -m http.server 8080"
+  }
+}
