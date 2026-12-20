@@ -1,6 +1,6 @@
 // Boot: paint from the device cache at once, then connect the account
 // store (or stay on this device), route between pages, and wire actions.
-import { MEDIA_BY_ID } from './config.js';
+import { MEDIA, MEDIA_BY_ID } from './config.js';
 import { emptyState } from './model.js';
 import { createStore } from './store.js';
 import { readCache, writeCache, localAdapter } from './persist/local.js';
@@ -84,14 +84,13 @@ $('#rail').addEventListener('click', (e) => {
 });
 
 // Highlight the slot in view on the rail.
+const inView = new Map();
 const railSpy = new IntersectionObserver((entries) => {
-  for (const en of entries) {
-    if (!en.isIntersecting) continue;
-    const id = en.target.dataset.medium;
-    for (const b of document.querySelectorAll('#rail [data-goto]')) b.toggleAttribute('aria-current', b.dataset.goto === id);
-  }
+  for (const en of entries) inView.set(en.target.dataset.medium, en.isIntersecting);
+  const id = MEDIA.map((m) => m.id).find((k) => inView.get(k));
+  if (id) for (const b of document.querySelectorAll('#rail [data-goto]')) b.toggleAttribute('aria-current', b.dataset.goto === id);
 }, { rootMargin: '-45% 0px -45% 0px' });
-const watchSlots = () => { railSpy.disconnect(); document.querySelectorAll('#slots .slot').forEach((el) => railSpy.observe(el)); };
+const watchSlots = () => { railSpy.disconnect(); inView.clear(); document.querySelectorAll('#slots .slot').forEach((el) => railSpy.observe(el)); };
 
 // Brushwork that never changes: the 一 mark and the essay's stroke.
 for (const el of document.querySelectorAll('[data-ichi]')) el.innerHTML = ichi(Number(el.dataset.ichi) || 7, Number(el.dataset.w) || 1000, Number(el.dataset.h) || 100);
