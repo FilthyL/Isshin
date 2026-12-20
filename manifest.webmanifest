@@ -1,6 +1,6 @@
 {
-  "name": "One thing at a time",
-  "short_name": "One thing",
+  "name": "One Pill",
+  "short_name": "One Pill",
   "description": "Hold one game, one series, one movie, one book, one anime and one manga at a time.",
   "start_url": "./",
   "scope": "./",

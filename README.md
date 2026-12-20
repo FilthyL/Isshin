@@ -1,4 +1,4 @@
-# One thing at a time
+# One Pill
 
 **Live:** https://filthyl.github.io/Psychology/
 

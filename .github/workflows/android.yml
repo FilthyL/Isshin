@@ -38,15 +38,15 @@ jobs:
       - name: Build the APK
         working-directory: android
         run: ./gradlew assembleDebug --no-daemon
-      - run: cp android/app/build/outputs/apk/debug/app-debug.apk onething.apk
+      - run: cp android/app/build/outputs/apk/debug/app-debug.apk onepill.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: onething-apk
-          path: onething.apk
+          name: onepill-apk
+          path: onepill.apk
       - name: Put it on the "android" release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release delete android --yes --cleanup-tag || true
-          gh release create android onething.apk --target "$GITHUB_SHA" --title "Android app" \
-            --notes "Latest build from main (${GITHUB_SHA::7}). Open this page on your phone, download onething.apk and open it to install."
+          gh release create android onepill.apk --target "$GITHUB_SHA" --title "One Pill for Android" \
+            --notes "Latest build from main (${GITHUB_SHA::7}). Open this page on your phone, download onepill.apk and open it to install."

@@ -191,7 +191,7 @@ export function toBackup(state) {
 }
 export function fromBackup(json) {
   const b = typeof json === 'string' ? JSON.parse(json) : json;
-  if (!b || b.app !== 'one-thing-at-a-time') throw new Error('This is not a One thing at a time backup.');
+  if (!b || b.app !== 'one-thing-at-a-time') throw new Error('This is not a One Pill backup.');
   const s = emptyState();
   for (const m of MEDIA) {
     const g = b.slots && b.slots[m.id];

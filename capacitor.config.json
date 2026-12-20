@@ -1,6 +1,6 @@
 {
   "appId": "io.github.filthyl.onething",
-  "appName": "One thing",
+  "appName": "One Pill",
   "webDir": "_site",
   "backgroundColor": "#f4f3ef",
   "android": { "allowMixedContent": false, "adjustMarginsForEdgeToEdge": "auto" }

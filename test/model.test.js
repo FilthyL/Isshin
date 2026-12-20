@@ -98,7 +98,7 @@ test('backups round trip and refuse foreign data', () => {
   const back = m.fromBackup(JSON.stringify(m.toBackup(st)));
   assert.equal(back.pile.book[0].title, 'Piranesi');
   assert.equal(back.slots.movie.title, 'Stalker');
-  assert.throws(() => m.fromBackup('{"hello":1}'), /not a One thing/);
+  assert.throws(() => m.fromBackup('{"hello":1}'), /not a One Pill/);
 });
 
 test('normalize repairs partial state', () => {
