@@ -54,10 +54,11 @@ const jikan = (kind) => async (q, signal) => {
     year: String(a.year || a.published?.prop?.from?.year || a.aired?.prop?.from?.year || ''),
     creator: (a.studios || a.authors || []).map((x) => x.name).slice(0, 2).join(', '),
     cover: https(a.images?.webp?.large_image_url || a.images?.jpg?.large_image_url),
+    total: (kind === 'anime' ? a.episodes : a.chapters) || undefined,
   }));
 };
 
-const ANILIST_Q = 'query($q:String,$t:MediaType){Page(perPage:10){media(search:$q,type:$t,isAdult:false,sort:SEARCH_MATCH){title{english romaji} startDate{year} coverImage{large} studios(isMain:true){nodes{name}} staff(perPage:1){nodes{name{full}}}}}}';
+const ANILIST_Q = 'query($q:String,$t:MediaType){Page(perPage:10){media(search:$q,type:$t,isAdult:false,sort:SEARCH_MATCH){title{english romaji} startDate{year} coverImage{large} episodes chapters studios(isMain:true){nodes{name}} staff(perPage:1){nodes{name{full}}}}}}';
 const anilist = (type) => async (q, signal) => {
   const r = await fetch('https://graphql.anilist.co', {
     method: 'POST', signal, headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
@@ -70,6 +71,7 @@ const anilist = (type) => async (q, signal) => {
     year: String(a.startDate?.year || ''),
     creator: type === 'ANIME' ? a.studios?.nodes?.[0]?.name || '' : a.staff?.nodes?.[0]?.name?.full || '',
     cover: https(a.coverImage?.large),
+    total: (type === 'ANIME' ? a.episodes : a.chapters) || undefined,
   }));
 };
 // All sources at once, results joined; fails only if every source fails.

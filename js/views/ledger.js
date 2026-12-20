@@ -1,7 +1,7 @@
 // The register: everything finished (stamped 済, "done") and everything let
 // go (marked 放, "release"), with the reason given at the time.
 import { MEDIA, MEDIA_BY_ID } from '../config.js';
-import { stats } from '../model.js';
+import { stats, progressText } from '../model.js';
 import { $, html, raw, plural, shortDate } from '../ui/dom.js';
 import { seal, hash } from '../ui/ink.js';
 
@@ -34,7 +34,7 @@ export function renderLedger(state, filter) {
       <span class="e-date">${shortDate(e.endedOn)}</span>
       <span class="e-seal">${raw(done ? seal('済', hash(e.id), { label: 'Finished' }) : seal('放', hash(e.id), { round: true, inked: false, label: 'Let go' }))}</span>
       <div class="e-main">
-        <p class="e-kind">${m.label} · ${plural(e.days, 'day', 'days')}</p>
+        <p class="e-kind">${m.label} · ${plural(e.days, 'day', 'days')}${!done && progressText(e.medium, e.progress) ? ` · stopped at ${progressText(e.medium, e.progress, true)}` : ''}</p>
         <h3 class="e-title">${e.title}</h3>
         ${e.reason ? html`<blockquote>${e.reason}</blockquote>` : ''}
         ${e.note ? html`<p class="e-note">${e.note}</p>` : ''}

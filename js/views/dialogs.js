@@ -133,6 +133,49 @@ export function openPicker(store, medium, { onHeld }) {
   q.focus();
 }
 
+/* ---------- where you are ---------- */
+
+// Season and episode, or chapter. When marking today, the last number is
+// already moved on by one, so most days it is a single tap.
+export function openProgress(store, medium, { mark = false, onDone } = {}) {
+  const m = MEDIA_BY_ID[medium], g = store.state.slots[medium], dlg = $('#dlg-progress'), box = $('#progress-fields');
+  const cur = { ...(g.progress || {}) };
+  const last = m.progress[m.progress.length - 1];
+  for (const f of m.progress) if (cur[f.key] == null) cur[f.key] = Math.max(f.start, f === last && mark ? 0 : f.start);
+  if (mark) cur[last.key] = (g.progress?.[last.key] ?? 0) + 1;
+  $('#progress-title').textContent = g.title;
+  box.innerHTML = m.progress.map((f) => html`
+    <div class="stepper">
+      <label for="prog-${f.key}">${f.label}</label>
+      <div class="step-row">
+        <button type="button" class="step" data-k="${f.key}" data-d="-1" aria-label="${`One ${f.label.toLowerCase()} back`}">−</button>
+        <input id="prog-${f.key}" type="number" inputmode="numeric" min="0" max="99999" value="${cur[f.key]}">
+        <button type="button" class="step" data-k="${f.key}" data-d="1" aria-label="${`One ${f.label.toLowerCase()} on`}">+</button>
+        ${f === last && g.total ? html`<span class="of">of ${g.total}</span>` : ''}
+      </div>
+    </div>`).join('');
+  box.onclick = (e) => {
+    const b = e.target.closest('[data-k]');
+    if (!b) return;
+    const input = $(`#prog-${b.dataset.k}`);
+    input.value = Math.max(0, (Number(input.value) || 0) + Number(b.dataset.d));
+    // A new season starts again from episode 1.
+    if (b.dataset.k === 'season' && b.dataset.d === '1' && $('#prog-episode')) $('#prog-episode').value = 1;
+  };
+  $('#progress-save').textContent = mark ? 'Save and mark today' : 'Save';
+  $('#progress-form').onsubmit = async (e) => {
+    e.preventDefault();
+    const p = Object.fromEntries(m.progress.map((f) => [f.key, Number($(`#prog-${f.key}`).value)]));
+    try {
+      await store.updateProgress(medium, p, mark);
+      close(dlg);
+      if (onDone) onDone();
+    } catch (err) { toast(err.message || 'That didn’t save.'); }
+  };
+  dlg.showModal();
+  $(`#prog-${last.key}`).select();
+}
+
 /* ---------- letting go ---------- */
 
 export function openLetGo(store, medium, { onDone }) {

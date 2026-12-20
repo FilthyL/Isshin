@@ -2,7 +2,7 @@
 // on its own, and you scroll from one to the next. A held thing sits inside
 // its ensō, which closes a little more each day; only finishing closes it.
 import { MEDIA, RULES } from '../config.js';
-import { dayKey, daysHeld, lastDays, stats } from '../model.js';
+import { dayKey, daysHeld, lastDays, stats, progressText } from '../model.js';
 import { $, html, raw, shortDate, todayLine, plural } from '../ui/dom.js';
 import { enso, seal, hash } from '../ui/ink.js';
 
@@ -24,6 +24,9 @@ function heldSlot(m, g, today, ready) {
   const showedToday = shown.has(today);
   const count = g.checkins.filter((d) => strip.includes(d)).length;
   const meta = [g.year, g.creator].filter(Boolean).join(' · ');
+  let nowText = progressText(m.id, g.progress);
+  const last = m.progress[m.progress.length - 1];
+  if (nowText && g.total && last && g.progress?.[last.key] != null) nowText += ` of ${g.total}`;
   return html`
   <section class="slot held" id="slot-${m.id}" data-medium="${m.id}" aria-label="${m.label}: ${g.title}">
     ${spine(m)}
@@ -41,11 +44,12 @@ function heldSlot(m, g, today, ready) {
       </div>
       <h2 class="slot-title">${g.title}</h2>
       <p class="slot-meta">${meta ? `${meta} · ` : ''}since ${shortDate(g.startedOn)}</p>
+      <p class="now">Currently ${m.doing.toLowerCase()}${nowText ? html`<b>${nowText}</b>` : ''}${m.progress.length ? html`<button type="button" class="link" data-act="progress" data-medium="${m.id}" ${off(ready)}>${nowText ? 'Update' : 'Add where you are'}</button>` : ''}</p>
       <div class="days-row">
         <div class="dots" role="img" aria-label="${`Showed up on ${count} of the last ${RULES.stripDays} days`}">
           ${strip.map((d) => html`<i class="${shown.has(d) ? 'on' : ''}${d === today ? ' today' : ''}"></i>`)}
         </div>
-        <button class="mark" data-act="checkin" data-medium="${m.id}" aria-pressed="${showedToday}" ${off(ready)}>${showedToday ? 'Showed up today' : 'Mark today'}</button>
+        <button class="mark" data-act="${m.progress.length && !showedToday ? 'progress-mark' : 'checkin'}" data-medium="${m.id}" aria-pressed="${showedToday}" ${off(ready)}>${showedToday ? 'Showed up today' : 'Mark today'}</button>
       </div>
       <div class="slot-actions">
         <button class="btn ink" data-act="finish" data-medium="${m.id}" ${off(ready)}>I finished it</button>

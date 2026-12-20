@@ -107,3 +107,25 @@ test('normalize repairs partial state', () => {
   assert.deepEqual(Object.keys(s.pile), ['game', 'series', 'movie', 'book', 'anime', 'manga']);
   assert.equal(s.log[0].id, 'c', 'newest first');
 });
+
+test('progress keeps only the fields a medium tracks, as whole numbers', () => {
+  assert.deepEqual(m.cleanProgress('series', { season: '2', episode: 5.7, chapter: 9 }), { season: 2, episode: 5 });
+  assert.deepEqual(m.cleanProgress('manga', { chapter: 112 }), { chapter: 112 });
+  assert.deepEqual(m.cleanProgress('game', { episode: 3 }), {});
+  assert.deepEqual(m.cleanProgress('anime', { episode: -1 }), {});
+  assert.equal(m.progressText('series', { season: 2, episode: 5 }), 'Season 2 · Episode 5');
+  assert.equal(m.progressText('series', { season: 2, episode: 5 }, true), 'S2 E5');
+});
+
+test('store: updating progress can mark today, and the ledger keeps where you stopped', async () => {
+  const s = createStore(m.emptyState(), memory());
+  await s.hold(m.makeItem({ medium: 'series', title: 'Severance' }));
+  await s.updateProgress('series', { season: 1, episode: 3 });
+  assert.equal(s.state.slots.series.checkins.length, 0);
+  await s.updateProgress('series', { season: 1, episode: 4 }, true);
+  assert.equal(s.state.slots.series.checkins.length, 1);
+  await s.updateProgress('series', { season: 1, episode: 5 }, true);
+  assert.equal(s.state.slots.series.checkins.length, 1, 'marking twice in a day does not unmark');
+  const e = await s.letGo('series', 'Season two lost me completely, honestly');
+  assert.deepEqual(e.progress, { season: 1, episode: 5 });
+});

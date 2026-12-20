@@ -37,7 +37,7 @@ export function normTitle(t) {
 export function itemKey(medium, title, year) {
   return `${medium}:${normTitle(title)}${year ? ':' + year : ''}`;
 }
-export function makeItem({ medium, title, year, creator, source, cover }) {
+export function makeItem({ medium, title, year, creator, source, cover, total }) {
   const t = cleanText(title);
   if (!t || !MEDIA_BY_ID[medium]) return null;
   const ys = String(year ?? '').trim();
@@ -48,6 +48,8 @@ export function makeItem({ medium, title, year, creator, source, cover }) {
   if (c) item.creator = c;
   if (source) item.source = cleanText(source, 40);
   if (typeof cover === 'string' && cover.startsWith('https://') && cover.length < 600) item.cover = cover;
+  const n = Number(total);
+  if (Number.isInteger(n) && n > 0 && n < 100000) item.total = n;
   return item;
 }
 
@@ -109,6 +111,7 @@ export function startGoal(item, now = new Date()) {
   if (item.creator) g.creator = item.creator;
   if (item.source) g.source = item.source;
   if (item.cover) g.cover = item.cover;
+  if (item.total) g.total = item.total;
   return g;
 }
 
@@ -130,6 +133,7 @@ export function endGoal(goal, outcome, { reason, note, now = new Date() } = {}) 
   if (goal.year) e.year = goal.year;
   if (goal.creator) e.creator = goal.creator;
   if (goal.cover) e.cover = goal.cover;
+  if (goal.progress && Object.keys(goal.progress).length) e.progress = goal.progress;
   if (outcome === 'let-go') e.reason = cleanText(reason, 2000);
   const n = cleanText(note, 300);
   if (n) e.note = n;
@@ -139,6 +143,27 @@ export function endGoal(goal, outcome, { reason, note, now = new Date() } = {}) 
 // The pile item a goal came from, to put back if it is let go.
 export function goalToItem(goal) {
   return makeItem({ medium: goal.medium, title: goal.title, year: goal.year, creator: goal.creator, source: goal.source, cover: goal.cover });
+}
+
+/* ---------- progress: season, episode, chapter ---------- */
+
+// Keep only the fields this medium tracks, as whole numbers.
+export function cleanProgress(medium, p) {
+  const out = {};
+  for (const f of MEDIA_BY_ID[medium]?.progress || []) {
+    const v = Math.floor(Number(p && p[f.key]));
+    if (Number.isFinite(v) && v >= 0 && v < 100000) out[f.key] = v;
+  }
+  return out;
+}
+// "Season 2 · Episode 5", or "S2 E5" when short.
+export function progressText(medium, p, short = false) {
+  const fields = MEDIA_BY_ID[medium]?.progress || [];
+  const parts = fields.filter((f) => p && p[f.key] != null).map((f) => (short ? `${f.short}${p[f.key]}` : `${f.label} ${p[f.key]}`));
+  return parts.join(short ? ' ' : ' · ');
+}
+export function setProgress(goal, p) {
+  return { ...goal, progress: cleanProgress(goal.medium, p) };
 }
 
 /* ---------- reading the ledger ---------- */

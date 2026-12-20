@@ -42,6 +42,13 @@ export function createStore(initial, adapter) {
       return commit({ ...state, slots: { ...state.slots, [medium]: { ...g, cover } } }, [{ t: 'slot', medium }]);
     },
 
+    // Where you are now (season, episode, chapter); marking today at the same time is optional.
+    updateProgress(medium, progress, markToday = false) {
+      let g = m.setProgress(slotOf(medium), progress);
+      if (markToday && !g.checkins.includes(m.dayKey())) g = m.toggleCheckin(g);
+      return commit({ ...state, slots: { ...state.slots, [medium]: g } }, [{ t: 'slot', medium }]);
+    },
+
     checkin(medium) {
       const g = m.toggleCheckin(slotOf(medium));
       return commit({ ...state, slots: { ...state.slots, [medium]: g } }, [{ t: 'slot', medium }]);

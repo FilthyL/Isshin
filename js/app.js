@@ -9,11 +9,11 @@ import { renderFocus, flipped } from './views/focus.js';
 import { findCover } from './covers.js';
 import { renderLists, bindLists } from './views/lists.js';
 import { renderLedger } from './views/ledger.js';
-import { openPicker, openLetGo, openFinish, ceremony } from './views/dialogs.js';
+import { openPicker, openLetGo, openFinish, openProgress, ceremony } from './views/dialogs.js';
 import { $, plural, toast } from './ui/dom.js';
 import { ichi, enso } from './ui/ink.js';
 
-const PAGES = ['focus', 'lists', 'ledger', 'why'];
+const PAGES = ['focus', 'lists', 'ledger'];
 const STATUS = {
   connecting: 'Connecting…',
   cloud: 'Saved to your account',
@@ -46,7 +46,7 @@ function route() {
     if (a.getAttribute('href') === `#${page}`) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
   }
-  document.title = page === 'focus' ? 'One thing at a time' : `${{ lists: 'Lists', ledger: 'Ledger', why: 'Why' }[page]} · One thing at a time`;
+  document.title = page === 'focus' ? 'One thing at a time' : `${{ lists: 'Lists', ledger: 'Ledger' }[page]} · One thing at a time`;
 }
 
 store.subscribe(() => {
@@ -75,6 +75,8 @@ document.addEventListener('click', (e) => {
     openLetGo(store, medium, {
       onDone: (entry) => toast(`Let go of ${entry.title}.`),
     });
+  } else if (act === 'progress' || act === 'progress-mark') {
+    openProgress(store, medium, { mark: act === 'progress-mark' });
   } else if (act === 'checkin') {
     store.checkin(medium).catch((err) => toast(err.message));
   }

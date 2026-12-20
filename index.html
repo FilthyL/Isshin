@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>One thing at a time</title>
-<meta name="claude:search" content="A personal focus tracker that lets you hold only one game, one series, one movie and one book at a time, each shown full screen on its own. You import backlogs from Letterboxd, Steam, Goodreads and others, they stay hidden, and to quit or switch you must write a reason of at least 20 characters. Ink-on-paper Japanese design: a brushstroke 一 mark, Zen ensō circles that close as days pass, and red hanko seals for committing and finishing, plus an essay on focus, dopamine and finishing things.">
+<meta name="claude:search" content="A personal focus tracker that lets you hold only one game, one series, one movie and one book at a time, each shown full screen on its own. You import backlogs from Letterboxd, Steam, Goodreads and others, they stay hidden, and to quit or switch you must write a reason of at least 20 characters. Ink-on-paper Japanese design: a brushstroke 一 mark, Zen ensō circles that close as days pass, and red hanko seals for committing and finishing. Series, anime, manga and books track season, episode or chapter.">
 <meta name="color-scheme" content="light dark">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -20,7 +20,6 @@
     <a href="#focus">Holding</a>
     <a href="#lists">Lists</a>
     <a href="#ledger">Ledger</a>
-    <a href="#why">Why</a>
   </nav>
   <span class="status" id="status" role="status">Connecting…</span>
 </header>
@@ -92,23 +91,6 @@
   <ol class="entries" id="entries"></ol>
 </section>
 
-<section class="page why" id="page-why" aria-labelledby="why-h" hidden>
-  <article class="essay">
-    <h1 id="why-h">You don’t need more options. You need to finish something.</h1>
-    <div class="essay-ichi" data-ichi="23" data-w="1000" data-h="140"></div>
-
-    <p class="lede">You already have more games than you’ll play this year, a watchlist that only grows, and books with the bookmark stuck at chapter three. Each one was a good idea the day you added it. Together they’re noise, and the noise makes picking one feel like giving up all the others. So you scroll, hover, watch a trailer, and close the app having started nothing.</p>
-    <p>That scrolling feels good for a reason. Dopamine rewards wanting more than having. It fires hardest when something <em>might</em> be good: a trailer, a sale, a new title on the list. Adding something to a watchlist gives you that hit for free, without the two hours. Every store and feed you use is built to keep you there, in the maybe.</p>
-    <p>Finishing is slower and asks more, and it gives back something browsing can’t. Think of the FromSoftware boss you died to forty times. No difficulty slider, no side quest to wander off to, just a fog door and one problem. You learned its timing, its tells and your own bad habits, and when it fell it meant more than anything you’d scrolled past in months. The difficulty wasn’t the point. Staying was.</p>
-
-    <div class="brush-break" data-ichi="41" data-w="240" data-h="60" aria-hidden="true"></div>
-
-    <p>This gives you that on purpose. One game, one show, one film, one book, one anime, one manga, and nothing else on the screen. Your lists come in once and go quiet. When a slot opens, you type the next thing yourself. Nothing here will ever suggest it.</p>
-    <p>You can still quit. Letting go costs one honest sentence, twenty characters at least. “Not feeling it” is fourteen. Writing the rest tells you whether the thing is actually bad or whether something newer only looks shinier. Sometimes you’ll let it go without guilt. Sometimes you’ll read your reason back and pick it up again. Either way it stays in the ledger, next to everything you finished.</p>
-    <p>The circle around each title is an <em>ensō</em>, drawn in one stroke. It closes a little each day you stay, and only fully when you finish. Then it’s stamped <span class="jp">済</span>: done.</p>
-    <p class="last">One thing, until it’s done or until you can say why it isn’t.</p>
-  </article>
-</section>
 
 </main>
 
@@ -158,6 +140,15 @@
     <label class="field" for="finish-note">A line about it <span class="opt">(optional)</span></label>
     <input id="finish-note" type="text" maxlength="300" autocomplete="off">
     <div class="dlg-actions"><button type="button" class="link" data-close>Not yet</button><button type="submit" class="btn glow">I finished it</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlg-progress" aria-labelledby="progress-title">
+  <form class="dlg" id="progress-form">
+    <p class="kicker">Where are you now?</p>
+    <h2 class="big-title" id="progress-title"></h2>
+    <div class="steppers" id="progress-fields"></div>
+    <div class="dlg-actions"><button type="button" class="link" data-close>Cancel</button><button type="submit" class="btn ink" id="progress-save">Save</button></div>
   </form>
 </dialog>
 
