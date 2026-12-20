@@ -386,11 +386,11 @@ dialog[open] { animation: lift .3s cubic-bezier(.2, .7, .2, 1); }
 .c-seal { position: absolute; right: 0; bottom: 6%; width: 21%; transform: rotate(-5deg); }
 .c-word { margin: 14px 0 0; font: 600 clamp(44px, 7vw, 86px)/1 var(--mincho); }
 .c-line { margin: 0; font-size: 15px; color: var(--ink-2); }
-.ceremony.play .c-enso { -webkit-mask: conic-gradient(from -50deg, #000 var(--sweep), transparent 0); mask: conic-gradient(from -50deg, #000 var(--sweep), transparent 0); animation: draw 1.3s cubic-bezier(.55, .05, .25, 1) both; }
-.ceremony.play .c-title { animation: fade .8s .45s both; }
-.ceremony.play .c-seal { animation: stamp .42s 1.25s cubic-bezier(.3, 1.55, .45, 1) both; }
-.ceremony.play .c-word { animation: fade .7s 1.5s both; }
-.ceremony.play .c-line { animation: fade .7s 1.75s both; }
+.ceremony.play .c-enso { -webkit-mask: conic-gradient(from -50deg, #000 var(--sweep), transparent 0); mask: conic-gradient(from -50deg, #000 var(--sweep), transparent 0); animation: draw .8s cubic-bezier(.55, .05, .25, 1) both; }
+.ceremony.play .c-title { animation: fade .5s .25s both; }
+.ceremony.play .c-seal { animation: stamp .35s .7s cubic-bezier(.3, 1.55, .45, 1) both; }
+.ceremony.play .c-word { animation: fade .45s .8s both; }
+.ceremony.play .c-line { animation: fade .45s .95s both; }
 @keyframes draw { from { --sweep: 0deg; } to { --sweep: 360deg; } }
 @keyframes stamp { from { opacity: 0; transform: scale(1.9) rotate(-18deg); } to { opacity: 1; transform: scale(1) rotate(-5deg); } }
 @keyframes fade { from { opacity: 0; transform: translateY(8px); } }

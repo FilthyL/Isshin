@@ -258,5 +258,5 @@ export function ceremony({ kind, title, line, seedKey }) {
   el.onkeydown = (e) => { if (e.key === 'Escape' || e.key === 'Enter') end(); };
   el.focus();
   clearTimeout(ceremonyTimer);
-  ceremonyTimer = setTimeout(end, done ? 5200 : 3200);
+  ceremonyTimer = setTimeout(end, done ? 2600 : 1600);
 }
