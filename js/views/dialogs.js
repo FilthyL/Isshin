@@ -13,57 +13,83 @@ for (const dlg of document.querySelectorAll('dialog')) {
 
 /* ---------- choosing ---------- */
 
+// Type-ahead like a good search box: a dropdown of the closest matches with
+// covers, and the rest of the best guess written in grey inside the field.
+// ↑ ↓ move, Enter picks, Tab or → accepts the grey guess.
 export function openPicker(store, medium, { onHeld }) {
-  const m = MEDIA_BY_ID[medium], dlg = $('#dlg-pick'), q = $('#pick-q'), list = $('#pick-results'), grid = $('#pick-online');
+  const m = MEDIA_BY_ID[medium], dlg = $('#dlg-pick'), q = $('#pick-q'), list = $('#pick-list'), ghost = $('#pick-ghost');
   const pile = store.state.pile[medium];
-  let options = [], online = [], timer = 0, ctrl = null;
+  let mine = [], online = [], rows = [], active = 0, timer = 0, ctrl = null, status = '';
   $('#pick-kicker').textContent = m.label;
   $('#pick-h').textContent = `Your next ${m.label.toLowerCase()}`;
   $('#pick-search').hidden = false;
   $('#pick-confirm').hidden = true;
   q.value = '';
-  grid.innerHTML = '';
 
-  const renderOnline = (state) => {
-    grid.dataset.state = state;
-    grid.innerHTML = online.map((it, i) => html`
-      <li><button type="button" class="cover-card" data-o="${i}">
-        <span class="cc-img">${it.cover ? html`<img src="${it.cover}" alt="" loading="lazy" referrerpolicy="no-referrer">` : html`<i>${it.title.slice(0, 1)}</i>`}</span>
-        <span class="cc-title">${it.title}</span>
-        <span class="cc-meta">${[it.year, it.creator].filter(Boolean).join(' · ')}</span>
-      </button></li>`).join('');
+  const guess = () => {
+    const typed = q.value;
+    if (!typed.trim()) return '';
+    const hit = rows.find((r) => !r.typed && r.title.toLowerCase().startsWith(typed.toLowerCase()));
+    return hit ? hit.title : '';
+  };
+  const paint = () => {
+    const typed = q.value.trim();
+    rows = [...mine, ...online.filter((o) => !mine.some((p) => normTitle(p.title) === normTitle(o.title)))].slice(0, 9);
+    if (typed && !rows.some((r) => normTitle(r.title) === normTitle(typed))) rows.push({ ...makeItem({ medium, title: typed, source: 'typed' }), typed: true });
+    active = Math.min(active, Math.max(0, rows.length - 1));
+    const n = typed.length;
+    list.innerHTML = rows.map((it, i) => {
+      const lead = !it.typed && it.title.toLowerCase().startsWith(typed.toLowerCase());
+      return html`
+      <li role="option" id="pick-opt-${i}" aria-selected="${i === active}">
+        <button type="button" class="ac-row${i === active ? ' on' : ''}" data-i="${i}" tabindex="-1">
+          <span class="ac-cover">${it.cover ? html`<img src="${it.cover}" alt="" loading="lazy" referrerpolicy="no-referrer">` : html`<i>${it.typed ? '+' : it.title.slice(0, 1)}</i>`}</span>
+          <span class="ac-text">
+            <span class="ac-title">${it.typed ? `Hold “${it.title}” as typed` : lead ? html`<b>${it.title.slice(0, n)}</b>${it.title.slice(n)}` : it.title}</span>
+            <span class="ac-meta">${it.typed ? '' : [it.fromPile ? 'Your list' : '', it.year, it.creator].filter(Boolean).join(' · ')}</span>
+          </span>
+        </button>
+      </li>`;
+    }).join('');
+    list.dataset.status = typed.length >= 2 ? status : '';
+    list.hidden = !typed;
+    q.setAttribute('aria-expanded', String(!!typed));
+    q.setAttribute('aria-activedescendant', rows.length ? `pick-opt-${active}` : '');
+    const g = guess();
+    ghost.innerHTML = g ? html`<span class="typed">${q.value}</span>${g.slice(q.value.length)}` : '';
   };
   const lookOnline = (typed) => {
     clearTimeout(timer);
     if (ctrl) ctrl.abort();
-    online = [];
-    if (typed.length < 2) { renderOnline(''); return; }
-    renderOnline('loading');
+    if (typed.length < 2) { online = []; status = ''; return; }
+    // While the new search runs, keep the earlier results that still match.
+    const words = normTitle(typed).split(' ');
+    online = online.filter((o) => { const t = normTitle(o.title); return words.every((w) => t.includes(w)); });
+    status = online.length ? '' : 'loading';
     timer = setTimeout(async () => {
       ctrl = new AbortController();
       try {
         const found = await searchOnline(medium, typed, ctrl.signal);
         if (q.value.trim() !== typed) return;
         online = found.map((r) => ({ ...makeItem({ medium, ...r, source: 'search' }), fromPile: false })).filter((x) => x.title);
-        renderOnline(online.length ? 'done' : 'none');
+        status = online.length ? '' : 'none';
       } catch (err) {
-        if (err.name !== 'AbortError') renderOnline('offline');
+        if (err.name === 'AbortError') return;
+        status = online.length ? '' : 'offline';
       }
-    }, 280);
+      paint();
+    }, 180);
   };
-  const render = () => {
+  const onType = () => {
     const typed = q.value.trim();
-    const found = searchPile(pile, typed).map((it) => ({ ...it, fromPile: true }));
-    options = found.slice();
-    if (typed && !found.some((it) => normTitle(it.title) === normTitle(typed))) options.push({ ...makeItem({ medium, title: typed, source: 'typed' }), typed: true });
-    list.innerHTML = options.map((it, i) => html`
-      <li><button type="button" class="option" data-i="${i}">
-        <span class="o-title">${it.typed ? `“${it.title}”` : it.title}</span>
-        <span class="o-meta">${it.typed ? 'As typed' : ['Your list', it.year, it.creator].filter(Boolean).join(' · ')}</span>
-      </button></li>`).join('');
+    mine = searchPile(pile, typed, 3).map((it) => ({ ...it, fromPile: true }));
+    active = 0;
     lookOnline(typed);
+    paint();
   };
   const confirm = (it) => {
+    if (!it) return;
+    clearTimeout(timer);
     $('#pick-search').hidden = true;
     $('#pick-confirm').hidden = false;
     $('#pick-title').textContent = it.title;
@@ -83,12 +109,26 @@ export function openPicker(store, medium, { onHeld }) {
     $('#pick-hold').focus();
   };
 
-  q.oninput = render;
-  q.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); const first = options.find((o) => !o.typed) || online[0] || options[0]; if (first) confirm(first); } };
-  list.onclick = (e) => { const b = e.target.closest('[data-i]'); if (b) confirm(options[Number(b.dataset.i)]); };
-  grid.onclick = (e) => { const b = e.target.closest('[data-o]'); if (b) confirm(online[Number(b.dataset.o)]); };
+  q.oninput = onType;
+  q.onkeydown = (e) => {
+    const g = guess();
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (rows.length) { active = (active + (e.key === 'ArrowDown' ? 1 : rows.length - 1)) % rows.length; paint(); }
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      confirm(rows[active]);
+    } else if ((e.key === 'Tab' && !e.shiftKey || (e.key === 'ArrowRight' && q.selectionStart === q.value.length)) && g && g.length > q.value.length) {
+      e.preventDefault();
+      q.value = g;
+      onType();
+    }
+  };
+  list.onpointermove = (e) => { const b = e.target.closest('[data-i]'); if (b && Number(b.dataset.i) !== active) { active = Number(b.dataset.i); paint(); } };
+  list.onclick = (e) => { const b = e.target.closest('[data-i]'); if (b) confirm(rows[Number(b.dataset.i)]); };
   $('#pick-back').onclick = () => { $('#pick-confirm').hidden = true; $('#pick-search').hidden = false; q.focus(); };
-  render();
+  online = []; status = '';
+  onType();
   dlg.showModal();
   q.focus();
 }

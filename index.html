@@ -119,9 +119,13 @@
     <p class="kicker" id="pick-kicker"></p>
     <div id="pick-search">
       <h2 id="pick-h"></h2>
-      <input id="pick-q" type="text" autocomplete="off" spellcheck="false" placeholder="Search" aria-label="Title">
-      <ul class="options" id="pick-results"></ul>
-      <ul class="covers" id="pick-online" aria-label="Search results"></ul>
+      <div class="ac">
+        <div class="ac-field">
+          <span class="ac-ghost" id="pick-ghost" aria-hidden="true"></span>
+          <input id="pick-q" type="text" autocomplete="off" spellcheck="false" placeholder="Search" aria-label="Search" role="combobox" aria-autocomplete="both" aria-controls="pick-list" aria-expanded="false">
+        </div>
+        <ul class="ac-list" id="pick-list" role="listbox" hidden></ul>
+      </div>
     </div>
     <div id="pick-confirm" hidden>
       <div class="pick-head">
