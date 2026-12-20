@@ -1,0 +1,7 @@
+{
+  "appId": "io.github.filthyl.onething",
+  "appName": "One thing",
+  "webDir": "_site",
+  "backgroundColor": "#f4f3ef",
+  "android": { "allowMixedContent": false }
+}

@@ -177,3 +177,8 @@ render();
   store.use(cloud);
   setTimeout(() => { if (!ready) { mode = 'waiting'; render(); } }, 10000);
 })();
+
+// Installable app: works offline once opened. (Skipped where the host forbids it.)
+if ('serviceWorker' in navigator && location.protocol === 'https:' && !window.Capacitor) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
