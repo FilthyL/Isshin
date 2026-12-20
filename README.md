@@ -1,6 +1,8 @@
 # One thing at a time
 
-**Live:** https://claude.ai/artifact/9kafPQzizxL7gmwuktcQzN (private to the owner's Claude account)
+**Live:** https://filthyl.github.io/Psychology/
+
+Deploys to GitHub Pages on every push to `main`. Your data is saved in your browser.
 
 Hold one game, one series, one movie, one book, one anime and one manga. Finish it, or write down why you're letting it go (20 characters minimum). Your backlogs stay hidden and nothing is ever recommended.
 
