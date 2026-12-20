@@ -111,6 +111,14 @@ function fillCovers() {
     coverTried.add(g.id);
     findCover(medium, g.title, g.year).then((c) => { if (c && store.state.slots[medium]?.id === g.id) store.setCover(medium, c); });
   }
+  // A few ledger entries per visit, newest first.
+  let budget = 6;
+  for (const e of store.state.log) {
+    if (budget <= 0) break;
+    if (e.cover || coverTried.has(e.id)) continue;
+    coverTried.add(e.id); budget--;
+    findCover(e.medium, e.title, e.year).then((c) => c && store.setEntryCover(e.id, c));
+  }
 }
 
 $('#rail').addEventListener('click', (e) => {

@@ -32,10 +32,14 @@ export function renderLedger(state, filter) {
     return html`${head}
     <li class="entry ${done ? 'finished' : 'let-go'}">
       <span class="e-date">${shortDate(e.endedOn)}</span>
-      <span class="e-seal">${raw(done ? seal('済', hash(e.id), { label: 'Finished' }) : seal('放', hash(e.id), { round: true, inked: false, label: 'Let go' }))}</span>
+      <span class="e-poster">
+        ${e.cover ? html`<img src="${e.cover}" alt="" loading="lazy" referrerpolicy="no-referrer">` : html`<i>${e.title.slice(0, 1)}</i>`}
+        <span class="e-seal">${raw(done ? seal('済', hash(e.id), { label: 'Finished' }) : seal('放', hash(e.id), { round: true, inked: false, label: 'Let go' }))}</span>
+      </span>
       <div class="e-main">
         <p class="e-kind">${m.label} · ${plural(e.days, 'day', 'days')}${!done && progressText(e.medium, e.progress) ? ` · stopped at ${progressText(e.medium, e.progress, true)}` : ''}</p>
         <h3 class="e-title">${e.title}</h3>
+        ${[e.year, e.creator].filter(Boolean).length ? html`<p class="e-by">${[e.year, e.creator].filter(Boolean).join(' · ')}</p>` : ''}
         ${e.reason ? html`<blockquote>${e.reason}</blockquote>` : ''}
         ${e.note ? html`<p class="e-note">${e.note}</p>` : ''}
       </div>

@@ -98,9 +98,14 @@ export function openPicker(store, medium, { onHeld }) {
     const cover = $('#pick-cover');
     cover.innerHTML = it.cover ? html`<img src="${it.cover}" alt="" referrerpolicy="no-referrer">` : '';
     cover.hidden = !it.cover;
+    // Series, anime, manga and books: ask where you are before holding.
+    $('#pick-where').hidden = !m.progress.length;
+    $('#pick-steps').innerHTML = steppers(m, {}, it.total, 'pick');
+    $('#pick-steps').onclick = stepClick('pick');
     $('#pick-hold').onclick = async () => {
       try {
         await store.hold(it);
+        if (m.progress.length) await store.updateProgress(medium, readSteps(m, 'pick'));
         close(dlg);
         onHeld(it);
         if (!it.cover) findCover(medium, it.title, it.year).then((c) => c && store.state.slots[medium]?.key === it.key && store.setCover(medium, c));
@@ -135,6 +140,30 @@ export function openPicker(store, medium, { onHeld }) {
 
 /* ---------- where you are ---------- */
 
+// − / + number fields for season, episode or chapter.
+function steppers(m, cur, total, prefix) {
+  const last = m.progress[m.progress.length - 1];
+  return m.progress.map((f) => html`
+    <div class="stepper">
+      <label for="${prefix}-${f.key}">${f.label}</label>
+      <div class="step-row">
+        <button type="button" class="step" data-k="${f.key}" data-d="-1" aria-label="${`One ${f.label.toLowerCase()} back`}">−</button>
+        <input id="${prefix}-${f.key}" type="number" inputmode="numeric" min="0" max="99999" value="${cur[f.key] ?? f.start}">
+        <button type="button" class="step" data-k="${f.key}" data-d="1" aria-label="${`One ${f.label.toLowerCase()} on`}">+</button>
+        ${f === last && total ? html`<span class="of">of ${total}</span>` : ''}
+      </div>
+    </div>`).join('');
+}
+const stepClick = (prefix) => (e) => {
+  const b = e.target.closest('[data-k]');
+  if (!b) return;
+  const input = $(`#${prefix}-${b.dataset.k}`);
+  input.value = Math.max(0, (Number(input.value) || 0) + Number(b.dataset.d));
+  // A new season starts again from episode 1.
+  if (b.dataset.k === 'season' && b.dataset.d === '1' && $(`#${prefix}-episode`)) $(`#${prefix}-episode`).value = 1;
+};
+const readSteps = (m, prefix) => Object.fromEntries(m.progress.map((f) => [f.key, Number($(`#${prefix}-${f.key}`).value)]));
+
 // Season and episode, or chapter. When marking today, the last number is
 // already moved on by one, so most days it is a single tap.
 export function openProgress(store, medium, { mark = false, onDone } = {}) {
@@ -144,28 +173,12 @@ export function openProgress(store, medium, { mark = false, onDone } = {}) {
   for (const f of m.progress) if (cur[f.key] == null) cur[f.key] = Math.max(f.start, f === last && mark ? 0 : f.start);
   if (mark) cur[last.key] = (g.progress?.[last.key] ?? 0) + 1;
   $('#progress-title').textContent = g.title;
-  box.innerHTML = m.progress.map((f) => html`
-    <div class="stepper">
-      <label for="prog-${f.key}">${f.label}</label>
-      <div class="step-row">
-        <button type="button" class="step" data-k="${f.key}" data-d="-1" aria-label="${`One ${f.label.toLowerCase()} back`}">−</button>
-        <input id="prog-${f.key}" type="number" inputmode="numeric" min="0" max="99999" value="${cur[f.key]}">
-        <button type="button" class="step" data-k="${f.key}" data-d="1" aria-label="${`One ${f.label.toLowerCase()} on`}">+</button>
-        ${f === last && g.total ? html`<span class="of">of ${g.total}</span>` : ''}
-      </div>
-    </div>`).join('');
-  box.onclick = (e) => {
-    const b = e.target.closest('[data-k]');
-    if (!b) return;
-    const input = $(`#prog-${b.dataset.k}`);
-    input.value = Math.max(0, (Number(input.value) || 0) + Number(b.dataset.d));
-    // A new season starts again from episode 1.
-    if (b.dataset.k === 'season' && b.dataset.d === '1' && $('#prog-episode')) $('#prog-episode').value = 1;
-  };
+  box.innerHTML = steppers(m, cur, g.total, 'prog');
+  box.onclick = stepClick('prog');
   $('#progress-save').textContent = mark ? 'Save and mark today' : 'Save';
   $('#progress-form').onsubmit = async (e) => {
     e.preventDefault();
-    const p = Object.fromEntries(m.progress.map((f) => [f.key, Number($(`#prog-${f.key}`).value)]));
+    const p = readSteps(m, 'prog');
     try {
       await store.updateProgress(medium, p, mark);
       close(dlg);

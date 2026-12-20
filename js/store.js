@@ -49,6 +49,14 @@ export function createStore(initial, adapter) {
       return commit({ ...state, slots: { ...state.slots, [medium]: g } }, [{ t: 'slot', medium }]);
     },
 
+    // Add a cover to a ledger entry that was closed without one.
+    setEntryCover(id, cover) {
+      const entry = state.log.find((e) => e.id === id);
+      if (!entry || entry.cover || !cover || !cover.startsWith('https://')) return Promise.resolve();
+      const next = { ...entry, cover };
+      return commit({ ...state, log: state.log.map((e) => (e.id === id ? next : e)) }, [{ t: 'log', entry: next }]);
+    },
+
     checkin(medium) {
       const g = m.toggleCheckin(slotOf(medium));
       return commit({ ...state, slots: { ...state.slots, [medium]: g } }, [{ t: 'slot', medium }]);
