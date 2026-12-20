@@ -1,59 +1,79 @@
-// The main screen: one card per medium. A card either holds one thing or
-// stands empty. It never shows what else is waiting.
+// The main screen shows one thing at a time: each medium fills the screen
+// on its own, and you scroll from one to the next. A held thing sits inside
+// its ensō, which closes a little more each day; only finishing closes it.
 import { MEDIA, RULES } from '../config.js';
 import { dayKey, daysHeld, lastDays, stats } from '../model.js';
 import { $, html, raw, shortDate, todayLine, plural } from '../ui/dom.js';
+import { enso, seal, hash } from '../ui/ink.js';
 
-function heldCard(m, g, today, ready) {
-  const days = daysHeld(g, today);
-  const heat = Math.min(1, days / RULES.heatDays).toFixed(3);
-  const shown = new Set(g.checkins);
-  const strip = lastDays(RULES.stripDays, today);
-  const showedToday = shown.has(today);
-  const meta = [g.year, g.creator].filter(Boolean).join(' · ');
-  return html`
-  <article class="altar held" style="--heat:${heat}" data-medium="${m.id}">
-    <div class="halo" aria-hidden="true"></div>
-    <header class="altar-head"><h2 class="medium">${m.label}</h2><span class="day">Day ${days.toLocaleString()}</span></header>
-    <div class="altar-body">
-      <p class="since">${m.doing} since ${shortDate(g.startedOn)}</p>
-      <h3 class="title">${g.title}</h3>
-      ${meta ? html`<p class="meta">${meta}</p>` : ''}
-    </div>
-    <div class="strip" role="img" aria-label="${`Showed up on ${g.checkins.filter((d) => strip.includes(d)).length} of the last ${RULES.stripDays} days`}">
-      ${strip.map((d) => html`<i class="${shown.has(d) ? 'on' : ''}${d === today ? ' today' : ''}"></i>`)}
-    </div>
-    <div class="actions">
-      <button class="btn glow" data-act="finish" data-medium="${m.id}" ${ready ? '' : raw('disabled')}>I finished it</button>
-      <button class="btn" data-act="checkin" data-medium="${m.id}" aria-pressed="${showedToday}" ${ready ? '' : raw('disabled')}>${showedToday ? 'Showed up today' : 'I showed up today'}</button>
-      <button class="link" data-act="letgo" data-medium="${m.id}" ${ready ? '' : raw('disabled')}>Let it go</button>
-    </div>
-  </article>`;
+const off = (ready) => (ready ? '' : raw('disabled'));
+
+function spine(m) {
+  return html`<div class="spine" aria-hidden="true"><span class="jp">${m.jp}</span></div>`;
 }
 
-function emptyCard(m, waiting, ready) {
+function heldSlot(m, g, today, ready) {
+  const days = daysHeld(g, today);
+  const seed = hash(g.id + g.title);
+  const progress = Math.min(0.93, days / RULES.closeDays);
+  const strip = lastDays(RULES.stripDays, today);
+  const shown = new Set(g.checkins);
+  const showedToday = shown.has(today);
+  const count = g.checkins.filter((d) => strip.includes(d)).length;
+  const meta = [g.year, g.creator].filter(Boolean).join(' · ');
   return html`
-  <article class="altar empty" data-medium="${m.id}">
-    <div class="fog" aria-hidden="true"><i></i><i></i></div>
-    <header class="altar-head"><h2 class="medium">${m.label}</h2><span class="day">open</span></header>
-    <div class="altar-body">
-      <p class="none">Nothing held</p>
-      <p class="meta">${waiting ? `${plural(waiting, m.label.toLowerCase(), m.plural)} waiting, out of sight` : 'Your pile is empty'}</p>
+  <section class="slot held" id="slot-${m.id}" data-medium="${m.id}" aria-label="${m.label}: ${g.title}">
+    ${spine(m)}
+    <div class="stage">
+      <p class="kind">${m.label}</p>
+      <div class="enso-box">
+        ${raw(enso(seed, progress))}
+        <div class="enso-in"><b class="days">${days.toLocaleString()}</b><span>${days === 1 ? 'day held' : 'days held'}</span></div>
+        <div class="enso-seal">${raw(seal('誓', seed, { label: 'Committed' }))}</div>
+      </div>
+      <h2 class="slot-title">${g.title}</h2>
+      <p class="slot-meta">${meta ? `${meta} · ` : ''}${m.doing.toLowerCase()} since ${shortDate(g.startedOn)}</p>
+      <div class="days-row">
+        <div class="dots" role="img" aria-label="${`Showed up on ${count} of the last ${RULES.stripDays} days`}">
+          ${strip.map((d) => html`<i class="${shown.has(d) ? 'on' : ''}${d === today ? ' today' : ''}"></i>`)}
+        </div>
+        <button class="mark" data-act="checkin" data-medium="${m.id}" aria-pressed="${showedToday}" ${off(ready)}>${showedToday ? 'Showed up today' : 'Mark today'}</button>
+      </div>
+      <div class="slot-actions">
+        <button class="btn ink" data-act="finish" data-medium="${m.id}" ${off(ready)}>I finished it</button>
+        <button class="link" data-act="letgo" data-medium="${m.id}" ${off(ready)}>Let it go</button>
+      </div>
     </div>
-    <div class="actions">
-      <button class="btn glow" data-act="choose" data-medium="${m.id}" ${ready ? '' : raw('disabled')}>Choose ${m.a}</button>
+  </section>`;
+}
+
+function emptySlot(m, waiting, ready) {
+  return html`
+  <section class="slot empty" id="slot-${m.id}" data-medium="${m.id}" aria-label="${m.label}: nothing held">
+    ${spine(m)}
+    <div class="stage">
+      <p class="kind">${m.label}</p>
+      <div class="enso-box ghost">
+        ${raw(enso(hash('empty' + m.id), 1))}
+        <div class="enso-in"><span class="none">Nothing held</span></div>
+      </div>
+      <p class="slot-meta">${waiting ? `${plural(waiting, m.label.toLowerCase(), m.plural)} waiting, out of sight` : 'Nothing waiting yet. Type any title.'}</p>
+      <div class="slot-actions">
+        <button class="btn ink" data-act="choose" data-medium="${m.id}" ${off(ready)}>Choose ${m.a}</button>
+      </div>
     </div>
-  </article>`;
+  </section>`;
 }
 
 export function renderFocus(root, state, { ready }) {
   const today = dayKey();
   const s = stats(state.log, state.slots, today);
-  $('[data-slot="today"]', root).textContent = todayLine();
-  $('[data-slot="summary"]', root).textContent = s.held
-    ? `${s.held} of ${MEDIA.length} held. ${s.finished ? `${plural(s.finished, 'thing', 'things')} finished so far.` : 'Nothing finished yet. That changes.'}`
-    : 'Nothing held yet. Pick one of each, and only one.';
-  $('.altars', root).innerHTML = MEDIA.map((m) => (state.slots[m.id]
-    ? heldCard(m, state.slots[m.id], today, ready)
-    : emptyCard(m, state.pile[m.id].length, ready))).join('');
+  $('#today-line').textContent = `${todayLine()} · ${s.held} of ${MEDIA.length} held`;
+  $('#rail').innerHTML = MEDIA.map((m) => html`
+    <button type="button" data-goto="${m.id}" class="${state.slots[m.id] ? 'is-held' : ''}" aria-label="${`${m.label}: ${state.slots[m.id] ? state.slots[m.id].title : 'nothing held'}`}">
+      <span class="r-jp">${m.jp}</span><span class="r-en">${m.label}</span>
+    </button>`).join('');
+  $('#slots', root).innerHTML = MEDIA.map((m) => (state.slots[m.id]
+    ? heldSlot(m, state.slots[m.id], today, ready)
+    : emptySlot(m, state.pile[m.id].length, ready))).join('');
 }

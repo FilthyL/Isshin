@@ -3,6 +3,7 @@
 import { MEDIA_BY_ID, RULES } from '../config.js';
 import { makeItem, normTitle, reasonLength, searchPile } from '../model.js';
 import { $, html, plural, toast } from '../ui/dom.js';
+import { enso, seal, hash } from '../ui/ink.js';
 
 const close = (dlg) => { if (dlg.open) dlg.close(); };
 for (const dlg of document.querySelectorAll('dialog')) {
@@ -109,11 +110,16 @@ export function openFinish(store, medium, { onDone }) {
 
 /* ---------- the moment itself ---------- */
 
+// Committing draws the first stroke of an ensō and stamps 誓, "vow".
+// Finishing closes the ensō and stamps 済, "done".
 let ceremonyTimer = 0;
-export function ceremony({ word, title, line, long }) {
-  const el = $('#ceremony');
-  $('#c-word').textContent = word;
+export function ceremony({ kind, title, line, seedKey }) {
+  const el = $('#ceremony'), done = kind === 'finished', seed = hash(seedKey || title);
+  $('#toast').hidden = true;
+  $('#c-enso').innerHTML = enso(seed, done ? 1 : 0.06, 'enso');
+  $('#c-seal').innerHTML = seal(done ? '済' : '誓', seed, { label: done ? 'Finished' : 'Committed' });
   $('#c-title').textContent = title;
+  $('#c-word').textContent = done ? 'Finished.' : 'Held.';
   $('#c-line').textContent = line;
   el.hidden = false;
   el.classList.remove('play');
@@ -124,5 +130,5 @@ export function ceremony({ word, title, line, long }) {
   el.onkeydown = (e) => { if (e.key === 'Escape' || e.key === 'Enter') end(); };
   el.focus();
   clearTimeout(ceremonyTimer);
-  ceremonyTimer = setTimeout(end, long ? 4600 : 2600);
+  ceremonyTimer = setTimeout(end, done ? 5200 : 3200);
 }

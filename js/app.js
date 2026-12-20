@@ -10,6 +10,7 @@ import { renderLists, bindLists } from './views/lists.js';
 import { renderLedger } from './views/ledger.js';
 import { openPicker, openLetGo, openFinish, ceremony } from './views/dialogs.js';
 import { $, plural, toast } from './ui/dom.js';
+import { ichi, enso } from './ui/ink.js';
 
 const PAGES = ['focus', 'lists', 'ledger', 'why'];
 const STATUS = {
@@ -27,6 +28,7 @@ let ledgerFilter = 'all';
 function render() {
   const s = store.state;
   renderFocus($('#page-focus'), s, { ready });
+  watchSlots();
   renderLists(s);
   renderLedger(s, ledgerFilter);
   $('#status').textContent = STATUS[mode];
@@ -37,6 +39,7 @@ function route() {
   const id = location.hash.slice(1);
   const page = PAGES.includes(id) ? id : 'focus';
   for (const p of PAGES) $(`#page-${p}`).hidden = p !== page;
+  document.documentElement.classList.toggle('snap', page === 'focus');
   for (const a of document.querySelectorAll('.nav a')) {
     if (a.getAttribute('href') === `#${page}`) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
@@ -57,11 +60,14 @@ document.addEventListener('click', (e) => {
   const act = b.dataset.act;
   if (act === 'choose') {
     openPicker(store, medium, {
-      onHeld: (it) => ceremony({ word: 'Held.', title: it.title, line: 'Until it is finished, or until you say why.' }),
+      onHeld: (it) => {
+        const g = store.state.slots[medium];
+        ceremony({ kind: 'held', title: it.title, seedKey: g ? g.id + g.title : it.title, line: 'Until it is finished, or until you say why.' });
+      },
     });
   } else if (act === 'finish') {
     openFinish(store, medium, {
-      onDone: (entry) => ceremony({ word: 'Finished.', title: entry.title, line: `Held for ${plural(entry.days, 'day', 'days')}. It is in the ledger for good.`, long: true }),
+      onDone: (entry) => ceremony({ kind: 'finished', title: entry.title, seedKey: entry.id, line: `Held for ${plural(entry.days, 'day', 'days')}. Stamped in the ledger for good.` }),
     });
   } else if (act === 'letgo') {
     openLetGo(store, medium, {
@@ -71,6 +77,25 @@ document.addEventListener('click', (e) => {
     store.checkin(medium).catch((err) => toast(err.message));
   }
 });
+
+$('#rail').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-goto]');
+  if (b) document.getElementById(`slot-${b.dataset.goto}`)?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+});
+
+// Highlight the slot in view on the rail.
+const railSpy = new IntersectionObserver((entries) => {
+  for (const en of entries) {
+    if (!en.isIntersecting) continue;
+    const id = en.target.dataset.medium;
+    for (const b of document.querySelectorAll('#rail [data-goto]')) b.toggleAttribute('aria-current', b.dataset.goto === id);
+  }
+}, { rootMargin: '-45% 0px -45% 0px' });
+const watchSlots = () => { railSpy.disconnect(); document.querySelectorAll('#slots .slot').forEach((el) => railSpy.observe(el)); };
+
+// Brushwork that never changes: the 一 mark and the essay's stroke.
+for (const el of document.querySelectorAll('[data-ichi]')) el.innerHTML = ichi(Number(el.dataset.ichi) || 7, Number(el.dataset.w) || 1000, Number(el.dataset.h) || 100);
+for (const el of document.querySelectorAll('[data-enso]')) el.innerHTML = enso(Number(el.dataset.enso), 1);
 
 $('#ledger-filter').addEventListener('click', (e) => {
   const b = e.target.closest('[data-f]');

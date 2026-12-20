@@ -4,17 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>One thing at a time</title>
-<meta name="claude:search" content="A personal focus tracker that lets you hold only one game, one series, one movie and one book at a time. You import your backlogs from Letterboxd, Steam, Goodreads and others, they stay hidden, and to quit or switch you must write a reason of at least 20 characters. Dark, cinematic, candle-in-fog design with large serif titles, plus a long essay on focus, dopamine and finishing things.">
-<meta name="color-scheme" content="dark">
+<meta name="claude:search" content="A personal focus tracker that lets you hold only one game, one series, one movie and one book at a time, each shown full screen on its own. You import backlogs from Letterboxd, Steam, Goodreads and others, they stay hidden, and to quit or switch you must write a reason of at least 20 characters. Ink-on-paper Japanese design: a brushstroke 一 mark, Zen ensō circles that close as days pass, and red hanko seals for committing and finishing, plus an essay on focus, dopamine and finishing things.">
+<meta name="color-scheme" content="light dark">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@500;600;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
-  <a class="mark" href="#focus" aria-label="One thing at a time, home"><i aria-hidden="true"></i><span>one thing at a time</span></a>
+  <a class="brand" href="#focus" aria-label="One thing at a time, home"><span class="brand-enso" data-enso="77"></span><span class="brand-name">one thing at a time</span></a>
+  <p class="today-line" id="today-line"></p>
   <nav class="nav" aria-label="Pages">
     <a href="#focus">Holding</a>
     <a href="#lists">Lists</a>
@@ -26,14 +27,10 @@
 
 <main id="main">
 
-<section class="page" id="page-focus" aria-labelledby="focus-h">
-  <div class="intro">
-    <p class="today" data-slot="today"></p>
-    <h1 id="focus-h">What I’m holding</h1>
-    <p class="summary" data-slot="summary"></p>
-  </div>
-  <div class="altars"></div>
-  <p class="footnote">One game, one series, one movie, one book. Finish it, or write down why you’re letting it go.</p>
+<section class="page focus" id="page-focus" aria-label="What I’m holding">
+  <h1 class="sr">What I’m holding</h1>
+  <div id="slots"></div>
+  <nav class="rail" id="rail" aria-label="Slots"></nav>
 </section>
 
 <section class="page" id="page-lists" aria-labelledby="lists-h" hidden>
@@ -45,6 +42,7 @@
 
   <div class="import">
     <div class="drop" id="drop" tabindex="0" role="button" aria-label="Choose an export file to import">
+      <span class="drop-enso" data-enso="404"></span>
       <p class="drop-big">Drop an export here</p>
       <p class="drop-small">Letterboxd ZIP or CSV, Goodreads, StoryGraph, IMDb, Steam JSON, or any CSV with a title column</p>
       <label class="btn">Choose a file<input type="file" id="file" accept=".zip,.csv,.tsv,.json,.txt" hidden></label>
@@ -113,6 +111,7 @@
   <article class="essay">
     <p class="kicker">Why this exists</p>
     <h1 id="why-h">I don’t need more options. I need to finish something.</h1>
+    <div class="essay-ichi" data-ichi="23" data-w="1000" data-h="140"></div>
     <p class="lede">I have hundreds of films on a watchlist, a Steam library full of games I’ve never launched, and a stack of books that grows faster than I read. Every one of them was a good idea when I added it. Together they’ve turned into noise.</p>
 
     <h2>The pile</h2>
@@ -155,8 +154,12 @@
     <h2>What this isn’t</h2>
     <p>It isn’t a social network, a productivity score or a guilt machine. There’s no feed, no streak to lose and nobody watching. It’s built for one person. A quiet room with one light on, and the thing you chose sitting under it.</p>
 
-    <h2 class="minor">How it looks, and why</h2>
-    <p>It’s graded like a film. The blacks are lifted to a warm charcoal instead of pure black, the brightest text is held at bone instead of white, and there is exactly one cold light, the colour of a lantern in fog, used only on the things you’re holding. Warm shadows against one cold light is a contrast cinematographers use to pull your eye to a single point, and that’s the job here. Titles are set in Cormorant Garamond, and everything you click in Geist.</p>
+    <h2>How it looks, and why</h2>
+    <p>Everything here is ink on paper, with one red. Nothing glows, nothing slides in from the side, and there is nothing to scroll past on the way to the thing you chose.</p>
+    <p>The mark is <span class="jp">一</span>, the Japanese character for “one”. It is written as a single brushstroke.</p>
+    <p>Each thing you hold sits inside an <em>ensō</em>, the Zen circle painted in one movement of the brush. It closes a little more for every day you hold on, but it only closes completely when you finish.</p>
+    <p>Committing is stamped <span class="jp">誓</span>, “vow”, in red, the way documents are sealed in Japan. Finishing is stamped <span class="jp">済</span>, the mark offices put on work that is done. Letting go is marked <span class="jp">放</span>, “release”. Nobody is punished here; it is just written down.</p>
+    <p>The home screen shows one thing at a time, full screen, because that is the whole idea. The brushwork is generated, so every title gets its own strokes. Titles are set in Shippori Mincho, everything else in Zen Kaku Gothic.</p>
 
     <h2 class="minor">Further reading</h2>
     <ul class="sources">
@@ -173,7 +176,7 @@
 
 </main>
 
-<footer class="foot">Built for one person. No recommendations, ever.</footer>
+<footer class="foot"><span data-ichi="5" data-w="240" data-h="60" class="foot-ichi"></span>Built for one person. No recommendations, ever.</footer>
 
 <dialog id="dlg-pick" aria-labelledby="pick-h">
   <div class="dlg">
@@ -217,9 +220,12 @@
 </dialog>
 
 <div class="ceremony" id="ceremony" tabindex="-1" role="status" aria-live="polite" hidden>
-  <div class="c-light" aria-hidden="true"></div>
+  <div class="c-stage">
+    <div class="c-enso" id="c-enso"></div>
+    <p class="c-title" id="c-title"></p>
+    <div class="c-seal" id="c-seal"></div>
+  </div>
   <p class="c-word" id="c-word"></p>
-  <p class="c-title" id="c-title"></p>
   <p class="c-line" id="c-line"></p>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
