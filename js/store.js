@@ -35,6 +35,13 @@ export function createStore(initial, adapter) {
         [{ t: 'slot', medium: item.medium }, ...(goal.fromPile ? [{ t: 'pile', medium: item.medium }] : [])]);
     },
 
+    // Remember a cover found online for the thing being held.
+    setCover(medium, cover) {
+      const g = slotOf(medium);
+      if (!cover || g.cover === cover || !cover.startsWith('https://')) return Promise.resolve();
+      return commit({ ...state, slots: { ...state.slots, [medium]: { ...g, cover } } }, [{ t: 'slot', medium }]);
+    },
+
     checkin(medium) {
       const g = m.toggleCheckin(slotOf(medium));
       return commit({ ...state, slots: { ...state.slots, [medium]: g } }, [{ t: 'slot', medium }]);

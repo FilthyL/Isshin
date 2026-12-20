@@ -37,7 +37,7 @@ export function normTitle(t) {
 export function itemKey(medium, title, year) {
   return `${medium}:${normTitle(title)}${year ? ':' + year : ''}`;
 }
-export function makeItem({ medium, title, year, creator, source }) {
+export function makeItem({ medium, title, year, creator, source, cover }) {
   const t = cleanText(title);
   if (!t || !MEDIA_BY_ID[medium]) return null;
   const ys = String(year ?? '').trim();
@@ -47,6 +47,7 @@ export function makeItem({ medium, title, year, creator, source }) {
   const c = cleanText(creator, 120);
   if (c) item.creator = c;
   if (source) item.source = cleanText(source, 40);
+  if (typeof cover === 'string' && cover.startsWith('https://') && cover.length < 600) item.cover = cover;
   return item;
 }
 
@@ -107,6 +108,7 @@ export function startGoal(item, now = new Date()) {
   if (item.year) g.year = item.year;
   if (item.creator) g.creator = item.creator;
   if (item.source) g.source = item.source;
+  if (item.cover) g.cover = item.cover;
   return g;
 }
 
@@ -127,6 +129,7 @@ export function endGoal(goal, outcome, { reason, note, now = new Date() } = {}) 
   };
   if (goal.year) e.year = goal.year;
   if (goal.creator) e.creator = goal.creator;
+  if (goal.cover) e.cover = goal.cover;
   if (outcome === 'let-go') e.reason = cleanText(reason, 2000);
   const n = cleanText(note, 300);
   if (n) e.note = n;
@@ -135,7 +138,7 @@ export function endGoal(goal, outcome, { reason, note, now = new Date() } = {}) 
 
 // The pile item a goal came from, to put back if it is let go.
 export function goalToItem(goal) {
-  return makeItem({ medium: goal.medium, title: goal.title, year: goal.year, creator: goal.creator, source: goal.source });
+  return makeItem({ medium: goal.medium, title: goal.title, year: goal.year, creator: goal.creator, source: goal.source, cover: goal.cover });
 }
 
 /* ---------- reading the ledger ---------- */

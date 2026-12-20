@@ -8,6 +8,9 @@ import { enso, seal, hash } from '../ui/ink.js';
 
 const off = (ready) => (ready ? '' : raw('disabled'));
 
+// Which day cards are turned over to their poster. Kept across re-renders.
+export const flipped = new Set();
+
 function spine(m) {
   return html`<div class="spine" aria-hidden="true"><span class="jp">${m.jp}</span></div>`;
 }
@@ -28,7 +31,12 @@ function heldSlot(m, g, today, ready) {
       <p class="kind">${m.label}</p>
       <div class="enso-box">
         ${raw(enso(seed, progress))}
-        <div class="enso-in"><b class="days">${days.toLocaleString()}</b><span>${days === 1 ? 'day held' : 'days held'}</span></div>
+        ${g.cover
+          ? html`<button type="button" class="flip${flipped.has(m.id) ? ' on' : ''}" data-flip="${m.id}" aria-pressed="${flipped.has(m.id)}" aria-label="Flip to see the ${m.id === 'book' || m.id === 'manga' ? 'cover' : 'poster'}">
+              <span class="face front"><b class="days">${days.toLocaleString()}</b><span>${days === 1 ? 'day held' : 'days held'}</span></span>
+              <span class="face back"><img src="${g.cover}" alt="" loading="lazy" referrerpolicy="no-referrer"></span>
+            </button>`
+          : html`<div class="enso-in"><b class="days">${days.toLocaleString()}</b><span>${days === 1 ? 'day held' : 'days held'}</span></div>`}
         <div class="enso-seal">${raw(seal('誓', seed, { label: 'Committed' }))}</div>
       </div>
       <h2 class="slot-title">${g.title}</h2>

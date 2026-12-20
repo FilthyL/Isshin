@@ -112,6 +112,15 @@ svg.seal.ring { color: var(--ink-2); }
 .days { font: 600 clamp(58px, 9.5vh, 112px)/1 var(--mincho); letter-spacing: -.02em; font-variant-numeric: lining-nums; }
 .enso-in span { font-size: 14px; color: var(--ink-2); margin-top: 6px; }
 .enso-in .none { font: 500 clamp(26px, 3vw, 34px)/1.1 var(--mincho); color: var(--ink-3); }
+.flip { position: absolute; left: 50%; top: 50%; width: 50%; aspect-ratio: 2 / 3; transform: translate(-50%, -50%); padding: 0; border: 0; background: none; color: inherit; cursor: pointer; perspective: 1000px; touch-action: pan-y; z-index: 1; }
+.flip .face { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; backface-visibility: hidden; -webkit-backface-visibility: hidden; transition: transform .75s cubic-bezier(.2, .75, .2, 1); }
+.flip .front span { font-size: 14px; color: var(--ink-2); margin-top: 6px; }
+.flip .back { transform: rotateY(180deg); }
+.flip .back img { width: 100%; height: 100%; object-fit: cover; display: block; box-shadow: 0 22px 44px -14px rgba(0, 0, 0, .5); }
+.flip:hover .front { transform: rotateY(-14deg); }
+.flip.on .front { transform: rotateY(-180deg); }
+.flip.on .back { transform: rotateY(0); }
+.enso-seal { z-index: 2; }
 .enso-seal { position: absolute; right: 1%; bottom: 7%; width: 16%; transform: rotate(-5deg); }
 .slot-title { font-size: clamp(30px, 3.8vw, 56px); line-height: 1.08; letter-spacing: -.01em; max-width: 18ch; text-wrap: balance; overflow-wrap: anywhere; }
 .slot-meta { margin: 0; font-size: 15px; color: var(--ink-2); }
@@ -278,7 +287,7 @@ details > :not(summary) { margin-bottom: 16px; }
 
 /* ---------- dialogs ---------- */
 dialog {
-  width: min(640px, calc(100vw - 28px)); max-height: calc(100vh - 40px); padding: 0;
+  width: min(720px, calc(100vw - 28px)); max-height: calc(100vh - 40px); overflow: auto; padding: 0;
   color: var(--ink); background: var(--paper); border: 1.5px solid var(--ink); border-radius: 0;
   box-shadow: 0 40px 90px -40px rgba(0, 0, 0, .45);
 }
@@ -298,6 +307,23 @@ dialog[open] { animation: lift .3s cubic-bezier(.2, .7, .2, 1); }
 .o-title { font: 600 22px/1.25 var(--mincho); overflow-wrap: anywhere; }
 .o-meta { font-size: 13px; color: var(--ink-2); }
 .rule { font: 500 20px/1.55 var(--mincho); margin: 2px 0 4px; }
+.covers { list-style: none; margin: 6px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 16px 12px; }
+.covers[data-state=loading]::before { content: "Searching…"; grid-column: 1 / -1; color: var(--ink-3); font-size: 14px; }
+.covers[data-state=none]::before { content: "Nothing found online."; grid-column: 1 / -1; color: var(--ink-3); font-size: 14px; }
+.covers[data-state=offline]::before { content: "Covers aren’t reachable right now."; grid-column: 1 / -1; color: var(--ink-3); font-size: 14px; }
+.cover-card { width: 100%; display: grid; gap: 6px; padding: 0; border: 0; background: none; text-align: left; cursor: pointer; }
+.cc-img { display: grid; place-items: center; aspect-ratio: 2 / 3; overflow: hidden; background: var(--paper-2); border: 1px solid var(--rule); transition: transform .2s, box-shadow .2s; }
+.cc-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.cc-img i { font: 600 34px/1 var(--mincho); font-style: normal; color: var(--ink-3); }
+.cover-card:hover .cc-img, .cover-card:focus-visible .cc-img { transform: translateY(-3px); box-shadow: 0 14px 26px -14px rgba(0, 0, 0, .5); }
+.cover-card:focus-visible { outline: none; }
+.cover-card:focus-visible .cc-img { outline: 2px solid var(--seal); outline-offset: 2px; }
+.cc-title { font: 600 15px/1.25 var(--mincho); overflow-wrap: anywhere; }
+.cc-meta { font-size: 12px; color: var(--ink-2); }
+.pick-head { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 20px; align-items: end; }
+.pick-cover { width: 120px; }
+.pick-cover img { width: 100%; aspect-ratio: 2 / 3; object-fit: cover; display: block; box-shadow: 0 16px 30px -14px rgba(0, 0, 0, .5); }
+@media (max-width: 520px) { .pick-cover { width: 84px; } }
 .meta { margin: 0; color: var(--ink-2); font-size: 14px; }
 .field { font-size: 15px; color: var(--ink); margin-top: 4px; }
 .dlg-actions { display: flex; justify-content: flex-end; align-items: center; flex-wrap: wrap; gap: 10px 22px; margin-top: 8px; }

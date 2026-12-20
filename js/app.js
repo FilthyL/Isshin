@@ -5,7 +5,8 @@ import { emptyState } from './model.js';
 import { createStore } from './store.js';
 import { readCache, writeCache, localAdapter } from './persist/local.js';
 import { connectCloud } from './persist/cloud.js';
-import { renderFocus } from './views/focus.js';
+import { renderFocus, flipped } from './views/focus.js';
+import { findCover } from './covers.js';
 import { renderLists, bindLists } from './views/lists.js';
 import { renderLedger } from './views/ledger.js';
 import { openPicker, openLetGo, openFinish, ceremony } from './views/dialogs.js';
@@ -29,6 +30,7 @@ function render() {
   const s = store.state;
   renderFocus($('#page-focus'), s, { ready });
   watchSlots();
+  fillCovers();
   renderLists(s);
   renderLedger(s, ledgerFilter);
   $('#status').textContent = STATUS[mode];
@@ -77,6 +79,37 @@ document.addEventListener('click', (e) => {
     store.checkin(medium).catch((err) => toast(err.message));
   }
 });
+
+// Day cards: tap or swipe sideways to turn over to the poster.
+let swiped = false, startX = 0;
+const turn = (card) => {
+  const id = card.dataset.flip, on = !flipped.has(id);
+  if (on) flipped.add(id); else flipped.delete(id);
+  card.classList.toggle('on', on);
+  card.setAttribute('aria-pressed', String(on));
+};
+document.addEventListener('pointerdown', (e) => { if (e.target.closest('[data-flip]')) { startX = e.clientX; swiped = false; } });
+document.addEventListener('pointerup', (e) => {
+  const card = e.target.closest('[data-flip]');
+  if (card && Math.abs(e.clientX - startX) > 30) { swiped = true; turn(card); }
+});
+document.addEventListener('click', (e) => {
+  const card = e.target.closest('[data-flip]');
+  if (!card) return;
+  if (swiped) { swiped = false; return; }
+  turn(card);
+});
+
+// Held things without a cover get one looked up once, in the background.
+const coverTried = new Set();
+function fillCovers() {
+  if (!ready) return;
+  for (const [medium, g] of Object.entries(store.state.slots)) {
+    if (!g || g.cover || coverTried.has(g.id)) continue;
+    coverTried.add(g.id);
+    findCover(medium, g.title, g.year).then((c) => { if (c && store.state.slots[medium]?.id === g.id) store.setCover(medium, c); });
+  }
+}
 
 $('#rail').addEventListener('click', (e) => {
   const b = e.target.closest('[data-goto]');

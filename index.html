@@ -119,12 +119,15 @@
     <p class="kicker" id="pick-kicker"></p>
     <div id="pick-search">
       <h2 id="pick-h"></h2>
-      <input id="pick-q" type="text" autocomplete="off" spellcheck="false" placeholder="Start typing a title" aria-label="Title">
+      <input id="pick-q" type="text" autocomplete="off" spellcheck="false" placeholder="Search" aria-label="Title">
       <ul class="options" id="pick-results"></ul>
+      <ul class="covers" id="pick-online" aria-label="Search results"></ul>
     </div>
     <div id="pick-confirm" hidden>
-      <h2 class="big-title" id="pick-title"></h2>
-      <p class="meta" id="pick-meta"></p>
+      <div class="pick-head">
+        <div class="pick-cover" id="pick-cover" hidden></div>
+        <div><h2 class="big-title" id="pick-title"></h2><p class="meta" id="pick-meta"></p></div>
+      </div>
       <p class="rule" id="pick-rule"></p>
       <div class="dlg-actions"><button type="button" class="link" id="pick-back">Back</button><button type="button" class="btn glow" id="pick-hold">Hold it</button></div>
     </div>

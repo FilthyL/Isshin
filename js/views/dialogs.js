@@ -4,6 +4,7 @@ import { MEDIA_BY_ID, RULES } from '../config.js';
 import { makeItem, normTitle, reasonLength, searchPile } from '../model.js';
 import { $, html, plural, toast } from '../ui/dom.js';
 import { enso, seal, hash } from '../ui/ink.js';
+import { searchOnline, findCover } from '../covers.js';
 
 const close = (dlg) => { if (dlg.open) dlg.close(); };
 for (const dlg of document.querySelectorAll('dialog')) {
@@ -13,15 +14,43 @@ for (const dlg of document.querySelectorAll('dialog')) {
 /* ---------- choosing ---------- */
 
 export function openPicker(store, medium, { onHeld }) {
-  const m = MEDIA_BY_ID[medium], dlg = $('#dlg-pick'), q = $('#pick-q'), list = $('#pick-results');
+  const m = MEDIA_BY_ID[medium], dlg = $('#dlg-pick'), q = $('#pick-q'), list = $('#pick-results'), grid = $('#pick-online');
   const pile = store.state.pile[medium];
-  let options = [];
+  let options = [], online = [], timer = 0, ctrl = null;
   $('#pick-kicker').textContent = m.label;
   $('#pick-h').textContent = `Your next ${m.label.toLowerCase()}`;
   $('#pick-search').hidden = false;
   $('#pick-confirm').hidden = true;
   q.value = '';
+  grid.innerHTML = '';
 
+  const renderOnline = (state) => {
+    grid.dataset.state = state;
+    grid.innerHTML = online.map((it, i) => html`
+      <li><button type="button" class="cover-card" data-o="${i}">
+        <span class="cc-img">${it.cover ? html`<img src="${it.cover}" alt="" loading="lazy" referrerpolicy="no-referrer">` : html`<i>${it.title.slice(0, 1)}</i>`}</span>
+        <span class="cc-title">${it.title}</span>
+        <span class="cc-meta">${[it.year, it.creator].filter(Boolean).join(' · ')}</span>
+      </button></li>`).join('');
+  };
+  const lookOnline = (typed) => {
+    clearTimeout(timer);
+    if (ctrl) ctrl.abort();
+    online = [];
+    if (typed.length < 2) { renderOnline(''); return; }
+    renderOnline('loading');
+    timer = setTimeout(async () => {
+      ctrl = new AbortController();
+      try {
+        const found = await searchOnline(medium, typed, ctrl.signal);
+        if (q.value.trim() !== typed) return;
+        online = found.map((r) => ({ ...makeItem({ medium, ...r, source: 'search' }), fromPile: false })).filter((x) => x.title);
+        renderOnline(online.length ? 'done' : 'none');
+      } catch (err) {
+        if (err.name !== 'AbortError') renderOnline('offline');
+      }
+    }, 280);
+  };
   const render = () => {
     const typed = q.value.trim();
     const found = searchPile(pile, typed).map((it) => ({ ...it, fromPile: true }));
@@ -30,8 +59,9 @@ export function openPicker(store, medium, { onHeld }) {
     list.innerHTML = options.map((it, i) => html`
       <li><button type="button" class="option" data-i="${i}">
         <span class="o-title">${it.typed ? `“${it.title}”` : it.title}</span>
-        <span class="o-meta">${it.typed ? 'Not in your lists' : [it.year, it.creator].filter(Boolean).join(' · ')}</span>
+        <span class="o-meta">${it.typed ? 'As typed' : ['Your list', it.year, it.creator].filter(Boolean).join(' · ')}</span>
       </button></li>`).join('');
+    lookOnline(typed);
   };
   const confirm = (it) => {
     $('#pick-search').hidden = true;
@@ -39,19 +69,24 @@ export function openPicker(store, medium, { onHeld }) {
     $('#pick-title').textContent = it.title;
     $('#pick-meta').textContent = [it.year, it.creator].filter(Boolean).join(' · ');
     $('#pick-rule').textContent = `Your only ${m.label.toLowerCase()} until it’s done.`;
+    const cover = $('#pick-cover');
+    cover.innerHTML = it.cover ? html`<img src="${it.cover}" alt="" referrerpolicy="no-referrer">` : '';
+    cover.hidden = !it.cover;
     $('#pick-hold').onclick = async () => {
       try {
         await store.hold(it);
         close(dlg);
         onHeld(it);
+        if (!it.cover) findCover(medium, it.title, it.year).then((c) => c && store.state.slots[medium]?.key === it.key && store.setCover(medium, c));
       } catch (err) { toast(err.message || 'That did not save.'); }
     };
     $('#pick-hold').focus();
   };
 
   q.oninput = render;
-  q.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); if (options[0]) confirm(options[0]); } };
+  q.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); const first = options.find((o) => !o.typed) || online[0] || options[0]; if (first) confirm(first); } };
   list.onclick = (e) => { const b = e.target.closest('[data-i]'); if (b) confirm(options[Number(b.dataset.i)]); };
+  grid.onclick = (e) => { const b = e.target.closest('[data-o]'); if (b) confirm(online[Number(b.dataset.o)]); };
   $('#pick-back').onclick = () => { $('#pick-confirm').hidden = true; $('#pick-search').hidden = false; q.focus(); };
   render();
   dlg.showModal();
