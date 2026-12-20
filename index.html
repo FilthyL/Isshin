@@ -34,53 +34,40 @@
 </section>
 
 <section class="page" id="page-lists" aria-labelledby="lists-h" hidden>
-  <div class="page-head">
-    <h1 id="lists-h">Lists</h1>
-    <p class="lede">Bring your backlogs in once. They stay out of sight until a slot opens, and even then nothing here suggests what to pick. You type what you already want.</p>
-  </div>
+  <div class="page-head"><h1 id="lists-h">Lists</h1></div>
   <div class="piles" id="piles"></div>
 
   <div class="import">
-    <div class="drop" id="drop" tabindex="0" role="button" aria-label="Choose an export file to import">
+    <div class="drop" id="drop" tabindex="0" role="button" aria-label="Import a file">
       <span class="drop-enso" data-enso="404"></span>
-      <p class="drop-big">Drop an export here</p>
-      <p class="drop-small">Letterboxd ZIP or CSV, Goodreads, StoryGraph, IMDb, Steam JSON, or any CSV with a title column</p>
+      <div class="brands" id="brands" role="group" aria-label="Import from"></div>
+      <p class="brand-tip" id="brand-tip" aria-live="polite"></p>
+      <p class="drop-big">Drop an export</p>
       <label class="btn">Choose a file<input type="file" id="file" accept=".zip,.csv,.tsv,.json,.txt" hidden></label>
     </div>
     <form class="paste" id="paste-form" onsubmit="return false">
-      <p class="paste-h">Or paste titles, one per line</p>
-      <div class="seg" role="radiogroup" aria-label="These titles are">
+      <p class="paste-h">Or paste titles</p>
+      <div class="seg" role="radiogroup" aria-label="These are">
         <label><input type="radio" name="pasteMedium" value="game" checked><span>Games</span></label>
         <label><input type="radio" name="pasteMedium" value="series"><span>Series</span></label>
         <label><input type="radio" name="pasteMedium" value="movie"><span>Movies</span></label>
         <label><input type="radio" name="pasteMedium" value="book"><span>Books</span></label>
+        <label><input type="radio" name="pasteMedium" value="anime"><span>Anime</span></label>
+        <label><input type="radio" name="pasteMedium" value="manga"><span>Manga</span></label>
       </div>
       <textarea id="paste" rows="6" placeholder="Hollow Knight&#10;Disco Elysium&#10;Outer Wilds" aria-label="Titles, one per line"></textarea>
-      <button type="button" class="btn" id="paste-go">Read these</button>
+      <button type="button" class="btn" id="paste-go">Add</button>
     </form>
   </div>
   <div class="import-result" id="import-result" aria-live="polite"></div>
 
-  <details class="howto">
-    <summary>Where to get your lists</summary>
-    <dl>
-      <dt>Letterboxd</dt><dd>On the website, open Settings, then Import &amp; Export, and export your data. Drop the whole ZIP here. Your watchlist comes in, and your own lists are offered too.</dd>
-      <dt>Steam</dt><dd>Steam has no export button. Paste game names here, one per line. Or, with a Steam Web API key, save the JSON from the GetOwnedGames call (with include_appinfo=1) and drop that file here.</dd>
-      <dt>Goodreads</dt><dd>My Books, then Import and export, then Export Library. Drop the CSV. Books on your want-to-read and currently-reading shelves come in.</dd>
-      <dt>StoryGraph</dt><dd>Export your library from your account settings and drop the CSV. To-read and currently-reading books come in.</dd>
-      <dt>IMDb</dt><dd>Open your watchlist or a list, use Export, and drop the CSV. Films and series are split automatically.</dd>
-      <dt>Anything else</dt><dd>Any CSV with a Title or Name column, a JSON list, or plain text.</dd>
-    </dl>
-  </details>
-
   <details class="pile-view" id="pile-details">
-    <summary id="pile-total">Look at the pile</summary>
-    <p class="small">Here only to tidy up. Remove what you know you'll never get to.</p>
+    <summary id="pile-total">Waiting</summary>
     <div class="pile-tools">
-      <div class="seg" id="pile-medium" role="group" aria-label="Pile">
-        <button type="button" data-m="game">Games</button><button type="button" data-m="series">Series</button><button type="button" data-m="movie">Movies</button><button type="button" data-m="book">Books</button>
+      <div class="seg" id="pile-medium" role="group" aria-label="Show">
+        <button type="button" data-m="game">Games</button><button type="button" data-m="series">Series</button><button type="button" data-m="movie">Movies</button><button type="button" data-m="book">Books</button><button type="button" data-m="anime">Anime</button><button type="button" data-m="manga">Manga</button>
       </div>
-      <input id="pile-q" type="search" placeholder="Search the pile" aria-label="Search the pile" autocomplete="off">
+      <input id="pile-q" type="search" placeholder="Search" aria-label="Search" autocomplete="off">
     </div>
     <ul class="pile-list" id="pile-list"></ul>
     <p class="small" id="pile-more"></p>
@@ -88,102 +75,58 @@
 
   <details class="backup">
     <summary>Backup</summary>
-    <p class="small">Everything you hold, finished, let go and imported, as one piece of text.</p>
-    <div class="row"><button type="button" class="btn" id="backup-copy">Copy a backup</button></div>
-    <textarea id="backup-text" rows="4" placeholder="Paste a backup here to restore it" aria-label="Backup text"></textarea>
-    <div class="row"><button type="button" class="btn" id="backup-restore">Restore this backup</button></div>
+    <div class="row"><button type="button" class="btn" id="backup-copy">Copy backup</button></div>
+    <textarea id="backup-text" rows="4" placeholder="Paste a backup to restore" aria-label="Backup"></textarea>
+    <div class="row"><button type="button" class="btn" id="backup-restore">Restore</button></div>
   </details>
 </section>
 
 <section class="page" id="page-ledger" aria-labelledby="ledger-h" hidden>
   <div class="page-head">
     <h1 id="ledger-h">Ledger</h1>
-    <p class="lede">Everything finished, and everything let go, with the reason you gave at the time.</p>
   </div>
   <div class="totals" id="totals"></div>
   <div class="seg" id="ledger-filter" role="group" aria-label="Show">
-    <button type="button" data-f="all" aria-pressed="true">All</button><button type="button" data-f="game">Games</button><button type="button" data-f="series">Series</button><button type="button" data-f="movie">Movies</button><button type="button" data-f="book">Books</button>
+    <button type="button" data-f="all" aria-pressed="true">All</button><button type="button" data-f="game">Games</button><button type="button" data-f="series">Series</button><button type="button" data-f="movie">Movies</button><button type="button" data-f="book">Books</button><button type="button" data-f="anime">Anime</button><button type="button" data-f="manga">Manga</button>
   </div>
   <ol class="entries" id="entries"></ol>
 </section>
 
 <section class="page why" id="page-why" aria-labelledby="why-h" hidden>
   <article class="essay">
-    <p class="kicker">Why this exists</p>
-    <h1 id="why-h">I don’t need more options. I need to finish something.</h1>
+    <h1 id="why-h">I didn’t need more options. I needed to finish something.</h1>
     <div class="essay-ichi" data-ichi="23" data-w="1000" data-h="140"></div>
-    <p class="lede">I have hundreds of films on a watchlist, a Steam library full of games I’ve never launched, and a stack of books that grows faster than I read. Every one of them was a good idea when I added it. Together they’ve turned into noise.</p>
 
-    <h2>The pile</h2>
-    <p>Every sale, every trailer, every “because you watched” adds one more thing. The pile feels like possibility. In practice it behaves like a to-do list I never asked for. I start something, get a little bored, open something newer and shinier, and three weeks later I have five things half-done and nothing finished.</p>
-    <p>Ten half-watched shows don’t add up to one finished one.</p>
+    <p class="lede">For a long time my evenings went the same way. Open Steam, scroll the library, hover over three or four games, watch a trailer for one I didn’t even own, close it. Then the same thing on a streaming app. Then bed. Nothing played, nothing watched, and somehow I was tired.</p>
+    <p>The watchlist only ever grew. Books sat with their bookmarks stuck around chapter three. Every one of those things was a good idea on the day I added it. Together they’d turned into noise, loud enough that picking one felt like losing all the others.</p>
+    <p>The games I never drifted away from were FromSoftware’s. That made no sense to me, because they’re the hardest games I own.</p>
 
-    <h2>What FromSoftware gets right</h2>
-    <p>A FromSoftware game doesn’t hand you quest markers and a checklist of side activities. It gives you a door, a wall of fog, and one thing on the other side that is going to kill you, over and over.</p>
-    <p>You can’t skip it. You can’t turn the difficulty down. So you do the only thing left: you learn it. Its timing, its tells, your own bad habits. And when it finally falls, the feeling isn’t a little ping. It’s a flood, because you stayed.</p>
-    <blockquote>Those games are hard, but they’re also simple. One problem at a time, all the way through.</blockquote>
-    <p>That’s the whole design of this site. One thing in front of you, and no markers pointing at ten other things. The reward is big because the focus was total.</p>
+    <div class="brush-break" data-ichi="41" data-w="240" data-h="60" aria-hidden="true"></div>
 
-    <h2>Dopamine is the chase, not the prize</h2>
-    <p>Dopamine gets called the pleasure chemical, but that’s not really what it does. It’s mostly about wanting and expecting. It fires when something new might be good, and when something turns out better than you predicted. Wanting a thing and enjoying it run on different wiring.</p>
-    <p>That’s why browsing feels so good and finishing feels like work. Adding a film to a watchlist gives you the “maybe this will be great” hit without any of the effort. A feed of recommendations is a machine for keeping you in the “maybe” forever.</p>
-    <p>This site does the opposite. It hides the pile, so the only thing left to want is the thing you’re already doing. And it makes finishing an event, because closing a loop is a reward browsing can never give you.</p>
-    <p>Small, visible progress matters too. Researchers who read thousands of daily diaries from people at work found that their best days were the days they moved something meaningful forward, even a little. So each day you show up for your one thing, a mark lights up. That’s all. No points, no badges.</p>
+    <p>Sekiro put Genichiro at the top of Ashina Castle, and he killed me over and over. There’s no difficulty slider. Nobody points you at a side quest to clear your head. There is a door, the thing behind it, and the choice between learning it and putting the controller down.</p>
+    <p>So I learned it. His timing, his tells, my own bad habits. When he finally went down it wasn’t a nice little moment. My hands were shaking. I had stayed with one problem long enough to beat it, and nothing I’d scrolled past in months came close to that feeling.</p>
+    <p>Later I worked out why the scrolling had felt good too, and why it never went anywhere. Dopamine gets called the pleasure chemical, but it behaves more like the itch than the scratch. It fires hardest when something <em>might</em> be good: a trailer, a sale, a new title on the list. Adding a film to a watchlist hands you that maybe for free, without the two hours. Every store and app on my phone is built to keep me in the maybe, because the maybe keeps me browsing.</p>
+    <p>Finishing is slower and it asks more. It’s also the thing I had stopped doing.</p>
 
-    <h2>Every open loop costs something</h2>
-    <p>When you switch from one thing to another, part of your attention stays behind on the first one. Psychologists call it attention residue. With four games going, you’re never fully inside any of them.</p>
-    <p>Unfinished goals also nag at you. But one study found something hopeful: just making a concrete plan for an unfinished goal quiets the nagging, even before you act on it. Choosing one thing per kind is that plan. Everything else in the pile becomes officially “not now”, which turns out to feel like relief, not loss.</p>
+    <div class="brush-break" data-ichi="58" data-w="240" data-h="60" aria-hidden="true"></div>
 
-    <h2>Fewer choices, better choices</h2>
-    <p>In a famous study, a shop table offered either 24 jams or 6. More people stopped at the big table, but far more people actually bought from the small one. Later studies found the effect doesn’t show up every time. Still, anyone who has scrolled a streaming menu for forty minutes and then watched nothing knows the feeling.</p>
-    <p>So there are no recommendations here. No trending, no “you might also like”, no random picks. When a slot opens, you type the thing you already want. The site won’t choose for you, and it won’t lay the pile out for you to browse.</p>
-
-    <h2>The rules</h2>
-    <ul class="rules">
-      <li><b>One of each.</b> One game, one series, one movie, one book. Never more.</li>
-      <li><b>Finish it</b> and it goes into the ledger for good, with how long you held it.</li>
-      <li><b>Want to stop or switch?</b> You can, any time. Write down why, in at least 20 characters.</li>
-      <li><b>Nothing is suggested.</b> Your lists come in once and stay out of sight.</li>
-    </ul>
-
-    <h2>Why 20 characters</h2>
-    <p>It isn’t a punishment. Quitting is sometimes exactly right: the show fell apart, the book isn’t for you, life changed. Pushing on only because you’ve already put the hours in is its own trap.</p>
-    <p>The point is that leaving should be a decision, not a drift. Twenty characters is about one honest sentence. “Not feeling it” is only 14. Say a little more than that, and you’ll usually find out whether you mean it.</p>
-    <p>Every reason stays in the ledger. Read them back later. They’re often more honest than you remember being.</p>
-
-    <h2>What this isn’t</h2>
-    <p>It isn’t a social network, a productivity score or a guilt machine. There’s no feed, no streak to lose and nobody watching. It’s built for one person. A quiet room with one light on, and the thing you chose sitting under it.</p>
-
-    <h2>How it looks, and why</h2>
-    <p>Everything here is ink on paper, with one red. Nothing glows, nothing slides in from the side, and there is nothing to scroll past on the way to the thing you chose.</p>
-    <p>The mark is <span class="jp">一</span>, the Japanese character for “one”. It is written as a single brushstroke.</p>
-    <p>Each thing you hold sits inside an <em>ensō</em>, the Zen circle painted in one movement of the brush. It closes a little more for every day you hold on, but it only closes completely when you finish.</p>
-    <p>Committing is stamped <span class="jp">誓</span>, “vow”, in red, the way documents are sealed in Japan. Finishing is stamped <span class="jp">済</span>, the mark offices put on work that is done. Letting go is marked <span class="jp">放</span>, “release”. Nobody is punished here; it is just written down.</p>
-    <p>The home screen shows one thing at a time, full screen, because that is the whole idea. The brushwork is generated, so every title gets its own strokes. Titles are set in Shippori Mincho, everything else in Zen Kaku Gothic.</p>
-
-    <h2 class="minor">Further reading</h2>
-    <ul class="sources">
-      <li>Schultz, Dayan &amp; Montague (1997). A neural substrate of prediction and reward. <i>Science</i>.</li>
-      <li>Berridge &amp; Robinson (1998). What is the role of dopamine in reward? <i>Brain Research Reviews</i>.</li>
-      <li>Amabile &amp; Kramer (2011). <i>The Progress Principle</i>. Harvard Business Review Press.</li>
-      <li>Leroy (2009). Why is it so hard to do my work? The challenge of attention residue when switching between work tasks. <i>Organizational Behavior and Human Decision Processes</i>.</li>
-      <li>Masicampo &amp; Baumeister (2011). Consider it done! Plan making can eliminate the cognitive effects of unfulfilled goals. <i>Journal of Personality and Social Psychology</i>.</li>
-      <li>Iyengar &amp; Lepper (2000). When choice is demotivating. <i>Journal of Personality and Social Psychology</i>.</li>
-      <li>Scheibehenne, Greifeneder &amp; Todd (2010). Can there ever be too many options? A meta-analytic review of choice overload. <i>Journal of Consumer Research</i>.</li>
-    </ul>
+    <p>So this is my top of the castle. One game, one show, one film, one book, one anime, one manga, and nothing else on the screen. My lists come in once from Letterboxd and Steam and the rest, and then they go quiet. When a slot opens, I type the next thing myself. Nothing here suggests anything, because the last thing I need is another good idea.</p>
+    <p>I can still quit. FromSoftware never forced me to keep playing either; it just made leaving something I had to choose. Here, letting go means writing down why, in at least twenty characters. “Not feeling it” is fourteen. Twenty is about one honest sentence, and that sentence usually tells me whether the thing is actually bad or whether something newer just looks shinier. Sometimes the show really did fall apart and I let it go without guilt. Sometimes I read my own reason back and pick the controller up again.</p>
+    <p>The reasons stay in the ledger next to everything I finished. It’s the only score this place keeps.</p>
+    <p>The brushstroke around each title is an <em>ensō</em>, the circle Zen painters make in one movement. It closes a little more every day I stay, and only closes all the way when I finish. Then it gets stamped <span class="jp">済</span>, the mark that goes on work that’s done.</p>
+    <p class="last">One thing, until it’s done or until I can say why it isn’t.</p>
   </article>
 </section>
 
 </main>
 
-<footer class="foot"><span data-ichi="5" data-w="240" data-h="60" class="foot-ichi"></span>Built for one person. No recommendations, ever.</footer>
+<footer class="foot"><span data-ichi="5" data-w="240" data-h="60" class="foot-ichi"></span></footer>
 
 <dialog id="dlg-pick" aria-labelledby="pick-h">
   <div class="dlg">
     <p class="kicker" id="pick-kicker"></p>
     <div id="pick-search">
       <h2 id="pick-h"></h2>
-      <p class="hint" id="pick-hint"></p>
       <input id="pick-q" type="text" autocomplete="off" spellcheck="false" placeholder="Start typing a title" aria-label="Title">
       <ul class="options" id="pick-results"></ul>
     </div>
@@ -199,9 +142,9 @@
 
 <dialog id="dlg-letgo" aria-labelledby="letgo-title">
   <form class="dlg" id="letgo-form">
-    <p class="kicker">Letting go of</p>
+    <p class="kicker">Let go of</p>
     <h2 class="big-title" id="letgo-title"></h2>
-    <label class="field" for="letgo-reason">Why are you stopping?</label>
+    <label class="field" for="letgo-reason">Why?</label>
     <textarea id="letgo-reason" rows="4" maxlength="2000"></textarea>
     <div class="meter" id="letgo-meter" aria-hidden="true"><i></i></div>
     <div class="count-row"><span id="letgo-note"></span><span id="letgo-count"></span></div>
@@ -211,9 +154,9 @@
 
 <dialog id="dlg-finish" aria-labelledby="finish-title">
   <form class="dlg" id="finish-form">
-    <p class="kicker">You reached the end of</p>
+    <p class="kicker">Finish</p>
     <h2 class="big-title" id="finish-title"></h2>
-    <label class="field" for="finish-note">One line about it, if you want</label>
+    <label class="field" for="finish-note">A line about it <span class="opt">(optional)</span></label>
     <input id="finish-note" type="text" maxlength="300" autocomplete="off">
     <div class="dlg-actions"><button type="button" class="link" data-close>Not yet</button><button type="submit" class="btn glow">I finished it</button></div>
   </form>

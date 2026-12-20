@@ -15,8 +15,21 @@ const entry = (title, year, creator) => ({ title: cleanText(title), year: yearOf
 const group = (medium, label, entries, selected = true) => ({ medium, label, selected, entries: entries.filter((e) => e.title) });
 
 const SHELF_OPEN = /^(to-read|currently-reading|want to read|reading)$/i;
+const MAL_OPEN = /^(plan to (watch|read)|watching|reading|on-hold)$/i;
+const xmlText = (block, tag) => ((block.match(new RegExp(`<${tag}>(?:<!\\[CDATA\\[)?([\\s\\S]*?)(?:\\]\\]>)?</${tag}>`)) || [])[1] || '').trim();
+function malEntries(text, kind) {
+  const titleTag = kind === 'anime' ? 'series_title' : 'manga_title';
+  return (text.match(new RegExp(`<${kind}>[\\s\\S]*?</${kind}>`, 'g')) || [])
+    .filter((b) => MAL_OPEN.test(xmlText(b, 'my_status')))
+    .map((b) => entry(xmlText(b, titleTag)));
+}
 
 export const SOURCES = [
+  {
+    id: 'myanimelist', name: 'MyAnimeList',
+    test: (c) => /<myanimelist>/i.test(c.text.slice(0, 2000)),
+    read: (c) => [group('anime', 'MyAnimeList: anime', malEntries(c.text, 'anime')), group('manga', 'MyAnimeList: manga', malEntries(c.text, 'manga'))],
+  },
   {
     id: 'letterboxd-list', name: 'Letterboxd',
     test: (c) => /^letterboxd list export/i.test(c.rows?.[0]?.[0] || ''),
@@ -105,7 +118,7 @@ function context(name, text, extra = {}) {
   if (ext === 'json' || /^\s*[[{]/.test(text)) {
     try { c.json = JSON.parse(text); } catch { /* not JSON after all */ }
   }
-  if (!c.json && (ext === 'csv' || ext === 'tsv' || (!ext && /,|\t/.test(text.split('\n')[0] || '')))) {
+  if (!c.json && !/^\s*</.test(text) && (ext === 'csv' || ext === 'tsv' || (!ext && /,|\t/.test(text.split('\n')[0] || '')))) {
     c.rows = parseCSV(text, ext === 'tsv' ? '\t' : ',');
     Object.assign(c, toRecords(c.rows));
   }
@@ -128,7 +141,11 @@ export function readText(text) {
 export async function readFile(file) {
   const name = file.name || 'file';
   const buf = await file.arrayBuffer();
-  const head = new Uint8Array(buf, 0, Math.min(4, buf.byteLength));
+  let head = new Uint8Array(buf, 0, Math.min(4, buf.byteLength));
+  if (head[0] === 0x1f && head[1] === 0x8b) { // gzip (MyAnimeList exports)
+    const stream = new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'));
+    return fromContext(context(name.replace(/\.gz$/i, ''), await new Response(stream).text()));
+  }
   if (head[0] === 0x50 && head[1] === 0x4b) {
     const files = await readZipText(buf, (n) => /\.csv$/i.test(n) && !/(^|\/)__MACOSX\//.test(n));
     const groups = [];

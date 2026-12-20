@@ -6,6 +6,8 @@ export const MEDIA = [
   { id: 'series', label: 'Series', plural: 'series', a: 'a series', doing: 'Watching', jp: 'シリーズ' },
   { id: 'movie', label: 'Movie', plural: 'movies', a: 'a movie', doing: 'Watching', jp: '映画' },
   { id: 'book', label: 'Book', plural: 'books', a: 'a book', doing: 'Reading', jp: '本' },
+  { id: 'anime', label: 'Anime', plural: 'anime', a: 'an anime', doing: 'Watching', jp: 'アニメ' },
+  { id: 'manga', label: 'Manga', plural: 'manga', a: 'a manga', doing: 'Reading', jp: '漫画' },
 ];
 
 export const MEDIA_BY_ID = Object.fromEntries(MEDIA.map((m) => [m.id, m]));

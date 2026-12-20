@@ -76,3 +76,14 @@ test('generic CSV with a Title column', async () => {
   assert.equal(r.groups[0].medium, null);
   assert.equal(r.groups[0].entries[0].creator, 'Le Guin');
 });
+
+test('MyAnimeList XML, plain and gzipped, keeps planned and in-progress titles', async () => {
+  const { gzipSync } = await import('node:zlib');
+  const xml = '<?xml version="1.0"?><myanimelist><anime><series_title><![CDATA[Frieren]]></series_title><my_status>Plan to Watch</my_status></anime><anime><series_title><![CDATA[Naruto]]></series_title><my_status>Completed</my_status></anime><manga><manga_title><![CDATA[Vagabond]]></manga_title><my_status>Reading</my_status></manga></myanimelist>';
+  for (const buf of [new TextEncoder().encode(xml).buffer, (() => { const z = gzipSync(xml); return z.buffer.slice(z.byteOffset, z.byteOffset + z.byteLength); })()]) {
+    const r = await readFile(fileOf('animelist.xml.gz', buf));
+    assert.equal(r.source, 'MyAnimeList');
+    const by = Object.fromEntries(r.groups.map((g) => [g.medium, g.entries.map((e) => e.title)]));
+    assert.deepEqual(by, { anime: ['Frieren'], manga: ['Vagabond'] });
+  }
+});

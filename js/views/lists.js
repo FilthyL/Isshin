@@ -3,15 +3,16 @@ import { MEDIA, MEDIA_BY_ID } from '../config.js';
 import { makeItem, normTitle, toBackup, fromBackup } from '../model.js';
 import { readFile, readText } from '../importers/index.js';
 import { $, html, raw, plural, toast } from '../ui/dom.js';
+import { BRANDS } from '../ui/brands.js';
 
 let pending = null; // what the last file or paste contained, waiting for "Add"
 let pileMedium = 'game';
 
 export function renderLists(state) {
   $('#piles').innerHTML = MEDIA.map((m) => html`
-    <div class="pile-tile"><b>${state.pile[m.id].length.toLocaleString()}</b><span>${m.plural} waiting</span></div>`).join('');
+    <div class="pile-tile"><b>${state.pile[m.id].length.toLocaleString()}</b><span>${m.plural}</span></div>`).join('');
   const total = MEDIA.reduce((s, m) => s + state.pile[m.id].length, 0);
-  $('#pile-total').textContent = total ? `Look at the pile (${total.toLocaleString()})` : 'Look at the pile';
+  $('#pile-total').textContent = total ? `Waiting · ${total.toLocaleString()}` : 'Waiting';
   if ($('#pile-details').open) renderPile(state);
 }
 
@@ -19,7 +20,7 @@ function renderPreview() {
   const box = $('#import-result');
   if (!pending) { box.innerHTML = ''; return; }
   if (!pending.groups.length) {
-    box.innerHTML = html`<p class="warn">No titles found there. Try a CSV with a Title or Name column, or paste one title per line.</p>`;
+    box.innerHTML = html`<p class="warn">No titles found.</p>`;
     return;
   }
   box.innerHTML = html`
@@ -47,6 +48,20 @@ function renderPile(state) {
 
 export function bindLists(store, isReady) {
   const accept = (result, guess) => { pending = { ...result, guess }; renderPreview(); };
+
+  // Where each service's export lives: one line, shown on hover or tap.
+  $('#brands').innerHTML = BRANDS.map((b) => html`
+    <button type="button" class="brand-btn" data-brand="${b.id}" title="${b.name}" aria-label="${b.name}: ${b.tip}">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="${b.d}" fill="currentColor"/></svg>
+    </button>`).join('');
+  const showTip = (id) => {
+    const b = BRANDS.find((x) => x.id === id);
+    for (const el of document.querySelectorAll('.brand-btn')) el.setAttribute('aria-pressed', String(el.dataset.brand === id));
+    $('#brand-tip').innerHTML = b ? html`<b>${b.name}</b> ${b.tip}` : '';
+  };
+  $('#brands').addEventListener('click', (e) => { e.stopPropagation(); const b = e.target.closest('[data-brand]'); if (b) showTip(b.dataset.brand); });
+  $('#brands').addEventListener('pointerover', (e) => { const b = e.target.closest('[data-brand]'); if (b) showTip(b.dataset.brand); });
+  $('#brands').addEventListener('focusin', (e) => { const b = e.target.closest('[data-brand]'); if (b) showTip(b.dataset.brand); });
   const fail = (err) => { pending = null; renderPreview(); toast(err?.message || 'That file could not be read.'); };
 
   const takeFile = async (file) => {
@@ -59,11 +74,11 @@ export function bindLists(store, isReady) {
   drop.addEventListener('dragover', (e) => { e.preventDefault(); drop.classList.add('over'); });
   drop.addEventListener('dragleave', () => drop.classList.remove('over'));
   drop.addEventListener('drop', (e) => { e.preventDefault(); drop.classList.remove('over'); takeFile(e.dataTransfer.files[0]); });
-  drop.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('#file').click(); } });
+  drop.addEventListener('keydown', (e) => { if (e.target === drop && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); $('#file').click(); } });
 
   $('#paste-go').addEventListener('click', () => {
     const text = $('#paste').value;
-    if (!text.trim()) { toast('Paste some titles first, one per line.'); return; }
+    if (!text.trim()) { toast('Paste titles first.'); return; }
     const medium = $('#paste-form').elements.pasteMedium.value;
     const r = readText(text);
     for (const g of r.groups) if (!g.medium) g.medium = medium;
@@ -73,7 +88,7 @@ export function bindLists(store, isReady) {
   $('#import-result').addEventListener('click', async (e) => {
     if (e.target.id === 'import-cancel') { pending = null; renderPreview(); return; }
     if (e.target.id !== 'import-go' || !pending) return;
-    if (!isReady()) { toast('Still connecting to your saved data. Try again in a moment.'); return; }
+    if (!isReady()) { toast('Still connecting.'); return; }
     let added = 0, skipped = 0;
     const box = $('#import-result');
     for (const [i, g] of pending.groups.entries()) {
@@ -86,7 +101,7 @@ export function bindLists(store, isReady) {
     pending = null;
     renderPreview();
     if ($('#paste').value) $('#paste').value = '';
-    toast(added ? `Added ${plural(added, 'title', 'titles')} to the pile${skipped ? `. ${skipped} ${skipped === 1 ? 'was' : 'were'} already there` : ''}.` : 'Everything there was already in the pile.');
+    toast(added ? `Added ${added.toLocaleString()}${skipped ? `, ${skipped} already there` : ''}.` : 'Already there.');
   });
 
   $('#pile-details').addEventListener('toggle', () => { if ($('#pile-details').open) renderPile(store.state); });
@@ -99,19 +114,19 @@ export function bindLists(store, isReady) {
 
   $('#backup-copy').addEventListener('click', async () => {
     const text = JSON.stringify(toBackup(store.state));
-    try { await navigator.clipboard.writeText(text); toast('Backup copied. Paste it somewhere safe.'); } catch {
+    try { await navigator.clipboard.writeText(text); toast('Backup copied.'); } catch {
       $('#backup-text').value = text;
       $('#backup-text').select();
-      toast('Copy the backup from the box below.');
+      toast('Copy it from the box.');
     }
   });
   let armed = false;
   $('#backup-restore').addEventListener('click', async () => {
     let next;
     try { next = fromBackup($('#backup-text').value); } catch (err) { toast(err.message); return; }
-    if (!armed) { armed = true; $('#backup-restore').textContent = 'Replace everything? Click again'; setTimeout(() => { armed = false; $('#backup-restore').textContent = 'Restore this backup'; }, 5000); return; }
+    if (!armed) { armed = true; $('#backup-restore').textContent = 'Replace everything? Click again'; setTimeout(() => { armed = false; $('#backup-restore').textContent = 'Restore'; }, 5000); return; }
     armed = false;
-    $('#backup-restore').textContent = 'Restore this backup';
+    $('#backup-restore').textContent = 'Restore';
     await store.restore(next);
     $('#backup-text').value = '';
     toast('Backup restored.');

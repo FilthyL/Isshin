@@ -62,16 +62,16 @@ document.addEventListener('click', (e) => {
     openPicker(store, medium, {
       onHeld: (it) => {
         const g = store.state.slots[medium];
-        ceremony({ kind: 'held', title: it.title, seedKey: g ? g.id + g.title : it.title, line: 'Until it is finished, or until you say why.' });
+        ceremony({ kind: 'held', title: it.title, seedKey: g ? g.id + g.title : it.title, line: 'Day 1' });
       },
     });
   } else if (act === 'finish') {
     openFinish(store, medium, {
-      onDone: (entry) => ceremony({ kind: 'finished', title: entry.title, seedKey: entry.id, line: `Held for ${plural(entry.days, 'day', 'days')}. Stamped in the ledger for good.` }),
+      onDone: (entry) => ceremony({ kind: 'finished', title: entry.title, seedKey: entry.id, line: plural(entry.days, 'day', 'days') }),
     });
   } else if (act === 'letgo') {
     openLetGo(store, medium, {
-      onDone: (entry) => toast(`You let go of ${entry.title}. Your reason is in the ledger. The ${MEDIA_BY_ID[medium].label.toLowerCase()} slot is open.`),
+      onDone: (entry) => toast(`Let go of ${entry.title}.`),
     });
   } else if (act === 'checkin') {
     store.checkin(medium).catch((err) => toast(err.message));
@@ -119,9 +119,9 @@ render();
     },
     onError(err) {
       const code = err && err.code;
-      if (code === 'quota_exceeded') toast('Storage is full. Remove some of the pile to save more.');
-      else if (code === 'revoked' || code === 'not_granted') toast('Your saved data can’t be reached right now.');
-      else if (code) toast('That did not save. Try again in a moment.');
+      if (code === 'quota_exceeded') toast('Storage is full. Remove some titles from Lists.');
+      else if (code === 'revoked' || code === 'not_granted') toast('Can’t reach your saved data right now.');
+      else if (code) toast('That didn’t save. Try again.');
     },
   }).catch(() => null);
   if (!cloud) {

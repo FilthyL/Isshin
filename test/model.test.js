@@ -104,6 +104,6 @@ test('backups round trip and refuse foreign data', () => {
 test('normalize repairs partial state', () => {
   const s = m.normalize({ slots: { game: { title: 'X', startedOn: '2026-12-01' } }, log: [{ id: 'a', title: 'B', endedAt: '1' }, { id: 'c', title: 'D', endedAt: '2' }] });
   assert.deepEqual(s.slots.game.checkins, []);
-  assert.deepEqual(Object.keys(s.pile), ['game', 'series', 'movie', 'book']);
+  assert.deepEqual(Object.keys(s.pile), ['game', 'series', 'movie', 'book', 'anime', 'manga']);
   assert.equal(s.log[0].id, 'c', 'newest first');
 });

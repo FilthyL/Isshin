@@ -175,12 +175,12 @@ input:focus, textarea:focus, select:focus { outline: none; border-color: var(--i
 .row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
 
 /* ---------- lists ---------- */
-.piles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1.5px solid var(--ink); border-bottom: 1px solid var(--rule); margin-bottom: clamp(30px, 4vw, 52px); }
+.piles { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); border-top: 1.5px solid var(--ink); border-bottom: 1px solid var(--rule); margin-bottom: clamp(30px, 4vw, 52px); }
 .pile-tile { padding: 22px 18px 20px; display: grid; gap: 2px; }
 .pile-tile + .pile-tile { border-left: 1px solid var(--rule); }
 .pile-tile b { font: 600 clamp(42px, 5vw, 68px)/1 var(--mincho); font-variant-numeric: lining-nums; }
 .pile-tile span { color: var(--ink-2); font-size: 14px; }
-@media (max-width: 700px) { .piles { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pile-tile:nth-child(3) { border-left: 0; } .pile-tile:nth-child(n+3) { border-top: 1px solid var(--rule); } }
+@media (max-width: 900px) { .piles { grid-template-columns: repeat(3, minmax(0, 1fr)); } .pile-tile:nth-child(4) { border-left: 0; } .pile-tile:nth-child(n+4) { border-top: 1px solid var(--rule); } }
 
 .import { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; }
 @media (max-width: 860px) { .import { grid-template-columns: minmax(0, 1fr); } }
@@ -191,7 +191,12 @@ input:focus, textarea:focus, select:focus { outline: none; border-color: var(--i
 .drop:hover .drop-enso, .drop.over .drop-enso { opacity: .16; color: var(--seal); }
 .drop > :not(.drop-enso) { position: relative; }
 .drop-big { font: 600 clamp(28px, 3vw, 38px)/1.1 var(--mincho); margin: 0; }
-.drop-small { color: var(--ink-2); font-size: 14px; max-width: 38ch; }
+.brands { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
+.brand-btn { width: 46px; height: 46px; display: grid; place-items: center; border: 1px solid transparent; background: none; color: var(--ink-3); cursor: pointer; transition: color .2s, border-color .2s; }
+.brand-btn svg { width: 22px; height: 22px; }
+.brand-btn:hover, .brand-btn[aria-pressed=true] { color: var(--ink); border-color: var(--rule-2); }
+.brand-tip { min-height: 1.6em; margin: 0 0 6px; font-size: 14px; color: var(--ink-2); max-width: 40ch; }
+.brand-tip b { color: var(--ink); font-weight: 500; margin-right: 6px; }
 .paste { display: grid; gap: 14px; align-content: start; padding: 26px; border: 1px solid var(--rule); }
 .paste-h { margin: 0; font: 600 24px/1.2 var(--mincho); }
 .paste .btn, .paste .seg { justify-self: start; }
@@ -255,16 +260,19 @@ details > :not(summary) { margin-bottom: 16px; }
 .essay .kicker { color: var(--seal); font-size: 15px; margin-bottom: 20px; }
 .essay h1 { font-size: clamp(44px, 6.2vw, 86px); line-height: 1.08; letter-spacing: -.01em; }
 .essay-ichi { width: 100%; aspect-ratio: 1000 / 140; margin: clamp(22px, 3.4vw, 40px) 0 4px; color: var(--ink); }
-.essay .lede { font-size: clamp(18px, 1.6vw, 21px); line-height: 1.8; color: var(--ink); margin: 26px 0 10px; }
+.essay .lede { margin-top: 26px; }
 .essay h2 { font-size: clamp(30px, 3.4vw, 42px); line-height: 1.15; margin: clamp(56px, 7vw, 92px) 0 20px; }
-.essay p { font-size: 17.5px; line-height: 1.95; color: var(--ink); max-width: 64ch; }
+.essay p { font-size: 18.5px; line-height: 1.9; color: var(--ink); max-width: 64ch; }
 .essay em { font-style: normal; font-family: var(--mincho); font-weight: 600; }
 .essay blockquote { margin: 38px 0; padding: 4px 0 4px 26px; border-left: 3px solid var(--seal); font: 600 clamp(26px, 3vw, 36px)/1.4 var(--mincho); color: var(--ink); }
 .rules { list-style: none; margin: 0; padding: 0; border-top: 1.5px solid var(--ink); }
 .rules li { position: relative; padding: 20px 0 20px 30px; border-bottom: 1px solid var(--rule); font-size: 17.5px; color: var(--ink); }
 .rules li::before { content: ""; position: absolute; left: 2px; top: 30px; width: 11px; height: 11px; background: var(--seal); transform: rotate(-6deg); }
 .rules b { display: block; margin-bottom: 4px; font: 600 24px/1.3 var(--mincho); }
-.essay h2.minor { font-size: 22px; color: var(--ink-2); margin-top: 64px; }
+.brush-break { width: 72px; aspect-ratio: 4 / 1; margin: clamp(40px, 6vw, 72px) 0; color: var(--ink-3); }
+.brush-break svg { display: block; width: 100%; height: 100%; }
+.essay .last { font: 600 clamp(22px, 2.4vw, 28px)/1.5 var(--mincho); margin-top: 36px; }
+.opt { color: var(--ink-3); }
 .sources { padding-left: 18px; color: var(--ink-2); font-size: 14px; }
 .sources li { margin-bottom: 8px; }
 

@@ -17,10 +17,7 @@ export function openPicker(store, medium, { onHeld }) {
   const pile = store.state.pile[medium];
   let options = [];
   $('#pick-kicker').textContent = m.label;
-  $('#pick-h').textContent = `Which ${m.label.toLowerCase()} will you hold?`;
-  $('#pick-hint').textContent = pile.length
-    ? `Type the one you already want. Your ${plural(pile.length, m.label.toLowerCase(), m.plural)} stay hidden, and nothing here suggests anything.`
-    : 'Your pile is empty. Type any title.';
+  $('#pick-h').textContent = `Your next ${m.label.toLowerCase()}`;
   $('#pick-search').hidden = false;
   $('#pick-confirm').hidden = true;
   q.value = '';
@@ -33,7 +30,7 @@ export function openPicker(store, medium, { onHeld }) {
     list.innerHTML = options.map((it, i) => html`
       <li><button type="button" class="option" data-i="${i}">
         <span class="o-title">${it.typed ? `“${it.title}”` : it.title}</span>
-        <span class="o-meta">${it.typed ? 'Not in your pile. Hold it anyway.' : [it.year, it.creator].filter(Boolean).join(' · ') || 'From your pile'}</span>
+        <span class="o-meta">${it.typed ? 'Not in your lists' : [it.year, it.creator].filter(Boolean).join(' · ')}</span>
       </button></li>`).join('');
   };
   const confirm = (it) => {
@@ -41,7 +38,7 @@ export function openPicker(store, medium, { onHeld }) {
     $('#pick-confirm').hidden = false;
     $('#pick-title').textContent = it.title;
     $('#pick-meta').textContent = [it.year, it.creator].filter(Boolean).join(' · ');
-    $('#pick-rule').textContent = `Until you finish it, or write down why you're stopping, this is your only ${m.label.toLowerCase()}.`;
+    $('#pick-rule').textContent = `Your only ${m.label.toLowerCase()} until it’s done.`;
     $('#pick-hold').onclick = async () => {
       try {
         await store.hold(it);
@@ -72,7 +69,7 @@ export function openLetGo(store, medium, { onDone }) {
     $('#letgo-count').textContent = `${n} / ${RULES.minReason}`;
     $('#letgo-meter').style.setProperty('--p', Math.min(1, n / RULES.minReason).toFixed(3));
     $('#letgo-meter').classList.toggle('full', left <= 0);
-    $('#letgo-note').textContent = n === 0 ? 'One honest sentence. It stays in your ledger.' : left > 0 ? `${plural(left, 'more character', 'more characters')}.` : 'That is a reason.';
+    $('#letgo-note').textContent = n > 0 && left > 0 ? `${left} to go` : '';
     go.disabled = left > 0;
   };
   ta.oninput = update;

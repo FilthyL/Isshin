@@ -32,7 +32,7 @@ function heldSlot(m, g, today, ready) {
         <div class="enso-seal">${raw(seal('誓', seed, { label: 'Committed' }))}</div>
       </div>
       <h2 class="slot-title">${g.title}</h2>
-      <p class="slot-meta">${meta ? `${meta} · ` : ''}${m.doing.toLowerCase()} since ${shortDate(g.startedOn)}</p>
+      <p class="slot-meta">${meta ? `${meta} · ` : ''}since ${shortDate(g.startedOn)}</p>
       <div class="days-row">
         <div class="dots" role="img" aria-label="${`Showed up on ${count} of the last ${RULES.stripDays} days`}">
           ${strip.map((d) => html`<i class="${shown.has(d) ? 'on' : ''}${d === today ? ' today' : ''}"></i>`)}
@@ -57,7 +57,7 @@ function emptySlot(m, waiting, ready) {
         ${raw(enso(hash('empty' + m.id), 1))}
         <div class="enso-in"><span class="none">Nothing held</span></div>
       </div>
-      <p class="slot-meta">${waiting ? `${plural(waiting, m.label.toLowerCase(), m.plural)} waiting, out of sight` : 'Nothing waiting yet. Type any title.'}</p>
+      ${waiting ? html`<p class="slot-meta">${waiting.toLocaleString()} waiting</p>` : ''}
       <div class="slot-actions">
         <button class="btn ink" data-act="choose" data-medium="${m.id}" ${off(ready)}>Choose ${m.a}</button>
       </div>
