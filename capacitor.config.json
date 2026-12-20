@@ -3,5 +3,5 @@
   "appName": "One thing",
   "webDir": "_site",
   "backgroundColor": "#f4f3ef",
-  "android": { "allowMixedContent": false }
+  "android": { "allowMixedContent": false, "adjustMarginsForEdgeToEdge": "auto" }
 }

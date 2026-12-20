@@ -77,15 +77,18 @@ function emptySlot(m, waiting, ready) {
   </section>`;
 }
 
-export function renderFocus(root, state, { ready }) {
+// One slot on screen at a time; the tabs (side index on wide screens, a
+// bottom bar on phones) switch between them.
+export function renderFocus(root, state, { ready, current }) {
   const today = dayKey();
   const s = stats(state.log, state.slots, today);
   $('#today-line').textContent = `${todayLine()} · ${s.held} of ${MEDIA.length} held`;
   $('#rail').innerHTML = MEDIA.map((m) => html`
-    <button type="button" data-goto="${m.id}" class="${state.slots[m.id] ? 'is-held' : ''}" aria-label="${`${m.label}: ${state.slots[m.id] ? state.slots[m.id].title : 'nothing held'}`}">
+    <button type="button" data-goto="${m.id}" class="${state.slots[m.id] ? 'is-held' : ''}" ${m.id === current ? raw('aria-current="true"') : ''} aria-label="${`${m.label}: ${state.slots[m.id] ? state.slots[m.id].title : 'nothing held'}`}">
       <span class="r-jp">${m.jp}</span><span class="r-en">${m.label}</span>
     </button>`).join('');
-  $('#slots', root).innerHTML = MEDIA.map((m) => (state.slots[m.id]
+  const m = MEDIA.find((x) => x.id === current) || MEDIA[0];
+  $('#slots', root).innerHTML = state.slots[m.id]
     ? heldSlot(m, state.slots[m.id], today, ready)
-    : emptySlot(m, state.pile[m.id].length, ready))).join('');
+    : emptySlot(m, state.pile[m.id].length, ready);
 }

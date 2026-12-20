@@ -25,11 +25,14 @@ const store = createStore(readCache() || emptyState(), { kind: 'none', persist: 
 let mode = 'connecting';
 let ready = false;
 let ledgerFilter = 'all';
+const TAB_KEY = 'one-thing-at-a-time:tab';
+let current = (() => { try { return localStorage.getItem(TAB_KEY); } catch { return null; } })();
+if (!MEDIA.some((m) => m.id === current)) current = MEDIA[0].id;
+
 
 function render() {
   const s = store.state;
-  renderFocus($('#page-focus'), s, { ready });
-  watchSlots();
+  renderFocus($('#page-focus'), s, { ready, current });
   fillCovers();
   renderLists(s);
   renderLedger(s, ledgerFilter);
@@ -41,7 +44,7 @@ function route() {
   const id = location.hash.slice(1);
   const page = PAGES.includes(id) ? id : 'focus';
   for (const p of PAGES) $(`#page-${p}`).hidden = p !== page;
-  document.documentElement.classList.toggle('snap', page === 'focus');
+  document.documentElement.classList.toggle('on-focus', page === 'focus');
   for (const a of document.querySelectorAll('.nav a')) {
     if (a.getAttribute('href') === `#${page}`) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
@@ -121,19 +124,14 @@ function fillCovers() {
   }
 }
 
+// Tabs: tap a kind to see its slot. The choice is remembered.
 $('#rail').addEventListener('click', (e) => {
   const b = e.target.closest('[data-goto]');
-  if (b) document.getElementById(`slot-${b.dataset.goto}`)?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+  if (!b || b.dataset.goto === current) return;
+  current = b.dataset.goto;
+  try { localStorage.setItem(TAB_KEY, current); } catch { /* optional */ }
+  render();
 });
-
-// Highlight the slot in view on the rail.
-const inView = new Map();
-const railSpy = new IntersectionObserver((entries) => {
-  for (const en of entries) inView.set(en.target.dataset.medium, en.isIntersecting);
-  const id = MEDIA.map((m) => m.id).find((k) => inView.get(k));
-  if (id) for (const b of document.querySelectorAll('#rail [data-goto]')) b.toggleAttribute('aria-current', b.dataset.goto === id);
-}, { rootMargin: '-45% 0px -45% 0px' });
-const watchSlots = () => { railSpy.disconnect(); inView.clear(); document.querySelectorAll('#slots .slot').forEach((el) => railSpy.observe(el)); };
 
 // Brushwork that never changes: the 一 mark and the essay's stroke.
 for (const el of document.querySelectorAll('[data-ichi]')) el.innerHTML = ichi(Number(el.dataset.ichi) || 7, Number(el.dataset.w) || 1000, Number(el.dataset.h) || 100);
