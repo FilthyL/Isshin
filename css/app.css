@@ -189,6 +189,23 @@ svg.seal.ring { color: var(--ink-2); }
 .rail button:hover { color: var(--ink); }
 @media (max-width: 900px) { .rail .r-jp { font-size: 14px; } .rail .r-en { font-size: 11px; } }
 
+/* Wider screens: a website-style row of category links at the top of the
+   page, current one underlined, instead of an app tab bar. */
+@media (min-width: 901px) {
+  .page.focus { display: flex; flex-direction: column; padding-bottom: 0; }
+  .rail {
+    position: static; order: -1; display: flex; flex-wrap: wrap; justify-content: center; gap: 0 clamp(14px, 2.6vw, 40px);
+    padding: 10px var(--gutter) 0; background: none; border: 0;
+  }
+  .rail button { display: inline-flex; flex-direction: row-reverse; align-items: baseline; gap: 8px; min-height: 44px; padding: 10px 2px 8px; color: var(--ink-2); }
+  .rail .r-en { font-size: 16px; }
+  .rail .r-jp { font-size: 13px; color: var(--ink-3); }
+  .rail button:hover .r-en { text-decoration: underline; text-underline-offset: 6px; text-decoration-color: var(--rule-2); }
+  .rail [aria-current] { color: var(--ink); box-shadow: inset 0 -2px 0 var(--seal); }
+  .rail [aria-current] .r-jp { color: var(--seal); }
+  .slot { min-height: calc(100svh - var(--head) - 64px - env(safe-area-inset-top, 0px)); }
+}
+
 /* ---------- controls ---------- */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 10px;
