@@ -141,3 +141,26 @@ test('activity collects starts, showed-up days and endings for a month', () => {
   assert.equal(sek.touched, 3);
   assert.equal(a.perItem.find((x) => x.title === 'Piranesi').last, '2026-12-02');
 });
+
+test('activity filters by medium, spans a year, and never looks ahead for "last"', () => {
+  const s = m.emptyState();
+  s.slots.game = { ...m.startGoal(m.makeItem({ medium: 'game', title: 'Sekiro' }), new Date(2026, 11, 3)), checkins: ['2026-12-04'] };
+  s.log = [{ id: 'l1', outcome: 'finished', medium: 'book', title: 'Piranesi', startedOn: '2026-03-20', endedOn: '2026-04-02', checkins: ['2026-03-21'] }];
+  assert.deepEqual(Object.keys(m.activity(s, '2026').days).sort(), ['2026-03-20', '2026-03-21', '2026-04-02', '2026-12-03', '2026-12-04']);
+  assert.deepEqual(Object.keys(m.activity(s, '2026', 'book').days).sort(), ['2026-03-20', '2026-03-21', '2026-04-02']);
+  const june = m.activity(s, '2026-06');
+  assert.equal(june.perItem.find((x) => x.title === 'Piranesi').last, '2026-04-02');
+  assert.equal(june.perItem.find((x) => x.title === 'Sekiro').last, null);
+  assert.equal(m.firstActive(s), '2026-03-20');
+  assert.equal(m.firstActive(m.emptyState()), null);
+});
+
+test('dayPills reads one line per pill', () => {
+  const ev = [
+    { id: 'a', medium: 'movie', title: 'Perfect Days', kind: 'showed-up' },
+    { id: 'a', medium: 'movie', title: 'Perfect Days', kind: 'started' },
+    { id: 'a', medium: 'movie', title: 'Perfect Days', kind: 'finished' },
+    { id: 'b', medium: 'game', title: 'Sekiro', kind: 'showed-up' },
+  ];
+  assert.deepEqual(m.dayPills(ev).map((p) => [p.title, p.kinds]), [['Perfect Days', ['started', 'finished']], ['Sekiro', ['showed-up']]]);
+});

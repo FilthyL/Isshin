@@ -168,29 +168,61 @@ export function setProgress(goal, p) {
 
 /* ---------- activity: what happened on which day ---------- */
 
-// Every pill, going or closed, with the days something happened to it:
-// the day it started, each day you showed up, and the day it ended.
-export function activity(state, month /* 'YYYY-MM' */) {
-  const items = [
-    ...Object.values(state.slots).filter(Boolean).map((g) => ({ ...g, status: 'going', endedOn: null })),
-    ...state.log.map((e) => ({ ...e, status: e.outcome })),
-  ];
+// Every pill, going or closed.
+const allPills = (state) => [
+  ...Object.values(state.slots).filter(Boolean).map((g) => ({ ...g, status: 'going', endedOn: null })),
+  ...state.log.map((e) => ({ ...e, status: e.outcome })),
+];
+
+// What happened in a period ('YYYY' or 'YYYY-MM'), optionally for one medium:
+// the day each pill started, each day you showed up, and the day it ended.
+// `last` is the latest day touched up to the end of the period, so an empty
+// month can point back at the pill you were on, never at a later one.
+export function activity(state, period, medium = 'all') {
+  const within = (d) => !!d && d.startsWith(period);
+  const upTo = (d) => !!d && d.slice(0, period.length) <= period;
   const days = {};
   const add = (day, it, kind) => {
-    if (!day || !day.startsWith(month)) return;
-    (days[day] ||= []).push({ medium: it.medium, title: it.title, kind });
+    if (within(day)) (days[day] ||= []).push({ medium: it.medium, id: it.id, title: it.title, kind });
   };
   const perItem = [];
-  for (const it of items) {
-    const marks = (it.checkins || []).filter((d) => d.startsWith(month));
+  for (const it of allPills(state)) {
+    if (medium !== 'all' && it.medium !== medium) continue;
+    const checkins = it.checkins || [];
+    const marks = checkins.filter(within);
     marks.forEach((d) => add(d, it, 'showed-up'));
     add(it.startedOn, it, 'started');
     if (it.endedOn) add(it.endedOn, it, it.status);
-    const touched = marks.length + (it.startedOn?.startsWith(month) ? 1 : 0) + (it.endedOn?.startsWith(month) ? 1 : 0);
-    const last = [it.endedOn, ...(it.checkins || []), it.startedOn].filter(Boolean).sort().pop();
-    perItem.push({ medium: it.medium, title: it.title, cover: it.cover, status: it.status, marks: marks.length, touched, last, progress: it.progress });
+    const touched = marks.length + (within(it.startedOn) ? 1 : 0) + (within(it.endedOn) ? 1 : 0);
+    const last = [it.endedOn, ...checkins, it.startedOn].filter(upTo).sort().pop() || null;
+    const active = new Set([...marks, it.startedOn, it.endedOn].filter(within)).size; // distinct days
+    perItem.push({ id: it.id, medium: it.medium, title: it.title, cover: it.cover, status: it.status, marks: marks.length, touched, active, last, progress: it.progress });
   }
   return { days, perItem };
+}
+
+// The earliest day anything happened, or null with no history.
+export function firstActive(state) {
+  let first = null;
+  for (const it of allPills(state)) {
+    for (const d of [it.startedOn, ...(it.checkins || [])]) if (d && (!first || d < first)) first = d;
+  }
+  return first;
+}
+
+// A day's events, one line per pill: started and finished the same day
+// reads once, and showing up only counts when nothing else happened.
+export function dayPills(events = []) {
+  const byPill = new Map();
+  for (const e of events) {
+    const k = e.id || e.medium + e.title;
+    if (!byPill.has(k)) byPill.set(k, { medium: e.medium, title: e.title, kinds: new Set() });
+    byPill.get(k).kinds.add(e.kind);
+  }
+  return [...byPill.values()].map((p) => {
+    const kinds = ['started', 'finished', 'let-go'].filter((k) => p.kinds.has(k));
+    return { medium: p.medium, title: p.title, kinds: kinds.length ? kinds : ['showed-up'] };
+  });
 }
 
 /* ---------- reading the ledger ---------- */

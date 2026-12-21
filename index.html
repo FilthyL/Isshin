@@ -99,17 +99,31 @@
 
 <section class="page" id="page-activity" aria-labelledby="activity-h" hidden>
   <div class="page-head"><h1 id="activity-h">Activity</h1></div>
+  <div class="act-opts">
+    <div class="seg" id="act-range" role="group" aria-label="Range">
+      <button type="button" data-range="month" aria-pressed="true">Month</button><button type="button" data-range="year" aria-pressed="false">Year</button>
+    </div>
+    <div class="seg act-show" id="act-show" role="group" aria-label="Show">
+      <button type="button" data-show="all" aria-pressed="true">All</button><button type="button" data-show="game" aria-pressed="false">Games</button><button type="button" data-show="series" aria-pressed="false">Series</button><button type="button" data-show="movie" aria-pressed="false">Movies</button><button type="button" data-show="book" aria-pressed="false">Books</button><button type="button" data-show="anime" aria-pressed="false">Anime</button><button type="button" data-show="manga" aria-pressed="false">Manga</button>
+    </div>
+  </div>
   <div class="act-bar">
     <button type="button" class="act-nav" id="act-prev" aria-label="Previous month">‹</button>
     <h2 id="act-month"></h2>
     <button type="button" class="act-nav" id="act-next" aria-label="Next month">›</button>
     <p class="act-sum" id="act-sum"></p>
   </div>
-  <div class="heat" id="heat" role="group" aria-label="Days this month"></div>
-  <div class="heat-legend" aria-hidden="true"><span>Less</span><i class="l0"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i><span>More</span></div>
-  <p class="heat-day" id="heat-day" aria-live="polite"></p>
-  <h2 class="act-h" id="act-top-h"></h2>
-  <ul class="act-top" id="act-top"></ul>
+  <div class="act-grid">
+    <div class="act-map">
+      <div class="heat" id="heat" role="group" aria-label="Days"></div>
+      <div class="heat-legend" aria-hidden="true"><span>Less</span><i class="l0"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i><span>More</span></div>
+      <p class="heat-day" id="heat-day" aria-live="polite"></p>
+    </div>
+    <div class="act-side">
+      <h2 class="act-h" id="act-top-h"></h2>
+      <ul class="act-top" id="act-top"></ul>
+    </div>
+  </div>
 </section>
 
 <section class="page" id="page-ledger" aria-labelledby="ledger-h" hidden>
