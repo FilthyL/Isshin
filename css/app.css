@@ -132,6 +132,11 @@ svg.seal.ring { color: var(--ink-2); }
 .flip:hover .front { transform: rotateY(-14deg); }
 .flip.on .front { transform: rotateY(-180deg); }
 .flip.on .back { transform: rotateY(0); }
+/* Turned over, the poster takes the circle's place instead of sitting on it. */
+.flip { transition: width .5s cubic-bezier(.2, .75, .2, 1); }
+.flip.on { width: 64%; }
+.enso-box svg.enso, .enso-seal { transition: opacity .35s ease; }
+.enso-box:has(.flip.on) svg.enso, .enso-box:has(.flip.on) .enso-seal { opacity: 0; }
 .enso-seal { z-index: 2; }
 .enso-seal { position: absolute; right: 1%; bottom: 7%; width: 16%; transform: rotate(-5deg); }
 .slot-title { font-size: clamp(30px, 3.8vw, 56px); line-height: 1.08; letter-spacing: -.01em; max-width: 18ch; text-wrap: balance; overflow-wrap: anywhere; }
