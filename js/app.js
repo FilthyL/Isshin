@@ -22,6 +22,19 @@ const STATUS = {
   waiting: 'Can’t reach your saved data yet',
 };
 
+// Every save repaints the logo's ensō in one red stroke that fades to ink.
+let saveTimer = 0;
+function painted() {
+  const el = document.querySelector('.brand-enso');
+  if (!el) return;
+  el.classList.remove('saving');
+  void el.offsetWidth;
+  el.classList.add('saving');
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => el.classList.remove('saving'), 1100);
+}
+const withPaint = (adapter) => ({ ...adapter, persist: (ops, state) => { painted(); return adapter.persist(ops, state); } });
+
 const store = createStore(readCache() || emptyState(), { kind: 'none', persist: () => Promise.resolve() });
 let mode = 'connecting';
 let ready = false;
@@ -153,6 +166,15 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) rend
 route();
 render();
 
+// Opening: let the ensō finish painting, then fade the app in.
+const splash = document.getElementById('splash');
+if (splash) {
+  const opened = performance.now();
+  const lift = () => { splash.classList.add('done'); setTimeout(() => splash.remove(), 600); };
+  Promise.race([document.fonts ? document.fonts.ready : Promise.resolve(), new Promise((r) => setTimeout(r, 1500))])
+    .then(() => setTimeout(lift, Math.max(0, 1000 - (performance.now() - opened))));
+}
+
 // Storage: the account store when this page runs inside claude.ai and the
 // viewer is signed in; otherwise this device.
 (async () => {
@@ -169,13 +191,13 @@ render();
     },
   }).catch(() => null);
   if (!cloud) {
-    store.use(localAdapter);
+    store.use(withPaint(localAdapter));
     mode = 'local';
     ready = true;
     render();
     return;
   }
-  store.use(cloud);
+  store.use(withPaint(cloud));
   setTimeout(() => { if (!ready) { mode = 'waiting'; render(); } }, 10000);
 })();
 
