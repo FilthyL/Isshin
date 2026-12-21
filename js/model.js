@@ -128,7 +128,7 @@ export function endGoal(goal, outcome, { reason, note, now = new Date() } = {}) 
   const e = {
     id: newId('l'), outcome, medium: goal.medium, title: goal.title, key: goal.key,
     startedOn: goal.startedOn, endedOn, endedAt: now.toISOString(),
-    days: Math.max(1, daysBetween(goal.startedOn, endedOn) + 1), showedUp: goal.checkins.length,
+    days: Math.max(1, daysBetween(goal.startedOn, endedOn) + 1), showedUp: goal.checkins.length, checkins: goal.checkins.slice(-400),
   };
   if (goal.year) e.year = goal.year;
   if (goal.creator) e.creator = goal.creator;
@@ -164,6 +164,33 @@ export function progressText(medium, p, short = false) {
 }
 export function setProgress(goal, p) {
   return { ...goal, progress: cleanProgress(goal.medium, p) };
+}
+
+/* ---------- activity: what happened on which day ---------- */
+
+// Every pill, going or closed, with the days something happened to it:
+// the day it started, each day you showed up, and the day it ended.
+export function activity(state, month /* 'YYYY-MM' */) {
+  const items = [
+    ...Object.values(state.slots).filter(Boolean).map((g) => ({ ...g, status: 'going', endedOn: null })),
+    ...state.log.map((e) => ({ ...e, status: e.outcome })),
+  ];
+  const days = {};
+  const add = (day, it, kind) => {
+    if (!day || !day.startsWith(month)) return;
+    (days[day] ||= []).push({ medium: it.medium, title: it.title, kind });
+  };
+  const perItem = [];
+  for (const it of items) {
+    const marks = (it.checkins || []).filter((d) => d.startsWith(month));
+    marks.forEach((d) => add(d, it, 'showed-up'));
+    add(it.startedOn, it, 'started');
+    if (it.endedOn) add(it.endedOn, it, it.status);
+    const touched = marks.length + (it.startedOn?.startsWith(month) ? 1 : 0) + (it.endedOn?.startsWith(month) ? 1 : 0);
+    const last = [it.endedOn, ...(it.checkins || []), it.startedOn].filter(Boolean).sort().pop();
+    perItem.push({ medium: it.medium, title: it.title, cover: it.cover, status: it.status, marks: marks.length, touched, last, progress: it.progress });
+  }
+  return { days, perItem };
 }
 
 /* ---------- reading the ledger ---------- */

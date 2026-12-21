@@ -25,6 +25,7 @@
     <a href="#focus">Now</a>
     <a href="#lists">Lists</a>
     <a href="#ledger">Log</a>
+    <a href="#activity">Activity</a>
   </nav>
   <span class="status" id="status" role="status">Connecting…</span>
 </header>
@@ -83,6 +84,21 @@
     <textarea id="backup-text" rows="4" placeholder="Paste a backup to restore" aria-label="Backup"></textarea>
     <div class="row"><button type="button" class="btn" id="backup-restore">Restore</button></div>
   </details>
+</section>
+
+<section class="page" id="page-activity" aria-labelledby="activity-h" hidden>
+  <div class="page-head"><h1 id="activity-h">Activity</h1></div>
+  <div class="act-bar">
+    <button type="button" class="act-nav" id="act-prev" aria-label="Previous month">‹</button>
+    <h2 id="act-month"></h2>
+    <button type="button" class="act-nav" id="act-next" aria-label="Next month">›</button>
+    <p class="act-sum" id="act-sum"></p>
+  </div>
+  <div class="heat" id="heat" role="group" aria-label="Days this month"></div>
+  <div class="heat-legend" aria-hidden="true"><span>Less</span><i class="l0"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i><span>More</span></div>
+  <p class="heat-day" id="heat-day" aria-live="polite"></p>
+  <h2 class="act-h" id="act-top-h"></h2>
+  <ul class="act-top" id="act-top"></ul>
 </section>
 
 <section class="page" id="page-ledger" aria-labelledby="ledger-h" hidden>

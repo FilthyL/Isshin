@@ -9,11 +9,12 @@ import { renderFocus, flipped } from './views/focus.js';
 import { findCover } from './covers.js';
 import { renderLists, bindLists } from './views/lists.js';
 import { renderLedger } from './views/ledger.js';
+import { renderActivity, bindActivity } from './views/activity.js';
 import { openPicker, openLetGo, openFinish, openProgress, ceremony } from './views/dialogs.js';
 import { $, plural, toast } from './ui/dom.js';
 import { ichi, enso } from './ui/ink.js';
 
-const PAGES = ['focus', 'lists', 'ledger'];
+const PAGES = ['focus', 'lists', 'ledger', 'activity'];
 const STATUS = {
   connecting: 'Connecting…',
   cloud: 'Saved to your account',
@@ -36,6 +37,7 @@ function render() {
   fillCovers();
   renderLists(s);
   renderLedger(s, ledgerFilter);
+  renderActivity(s);
   $('#status').textContent = STATUS[mode];
   $('#status').dataset.mode = mode;
 }
@@ -49,7 +51,7 @@ function route() {
     if (a.getAttribute('href') === `#${page}`) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
   }
-  document.title = page === 'focus' ? 'One Pill' : `${{ lists: 'Lists', ledger: 'Log' }[page]} · One Pill`;
+  document.title = page === 'focus' ? 'One Pill' : `${{ lists: 'Lists', ledger: 'Log', activity: 'Activity' }[page]} · One Pill`;
 }
 
 store.subscribe(() => {
@@ -145,6 +147,7 @@ $('#ledger-filter').addEventListener('click', (e) => {
 });
 
 bindLists(store, () => ready);
+bindActivity(store);
 addEventListener('hashchange', () => { route(); scrollTo(0, 0); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) render(); });
 route();

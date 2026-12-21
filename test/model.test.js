@@ -129,3 +129,15 @@ test('store: updating progress can mark today, and the ledger keeps where you st
   const e = await s.letGo('series', 'Season two lost me completely, honestly');
   assert.deepEqual(e.progress, { season: 1, episode: 5 });
 });
+
+test('activity collects starts, showed-up days and endings for a month', () => {
+  const s = m.emptyState();
+  s.slots.game = { ...m.startGoal(m.makeItem({ medium: 'game', title: 'Sekiro' }), new Date(2026, 11, 3)), checkins: ['2026-12-04', '2026-12-05', '2026-11-30'] };
+  s.log = [{ id: 'l1', outcome: 'finished', medium: 'book', title: 'Piranesi', startedOn: '2026-11-20', endedOn: '2026-12-02', checkins: ['2026-12-01'] }];
+  const a = m.activity(s, '2026-12');
+  assert.deepEqual(Object.keys(a.days).sort(), ['2026-12-01', '2026-12-02', '2026-12-03', '2026-12-04', '2026-12-05']);
+  const sek = a.perItem.find((x) => x.title === 'Sekiro');
+  assert.equal(sek.marks, 2);
+  assert.equal(sek.touched, 3);
+  assert.equal(a.perItem.find((x) => x.title === 'Piranesi').last, '2026-12-02');
+});
