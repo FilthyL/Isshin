@@ -49,7 +49,7 @@ function route() {
     if (a.getAttribute('href') === `#${page}`) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
   }
-  document.title = page === 'focus' ? 'One Pill' : `${{ lists: 'Lists', ledger: 'Ledger' }[page]} · One Pill`;
+  document.title = page === 'focus' ? 'One Pill' : `${{ lists: 'Lists', ledger: 'Log' }[page]} · One Pill`;
 }
 
 store.subscribe(() => {
