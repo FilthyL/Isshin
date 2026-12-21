@@ -1,19 +1,19 @@
 <p align="center">
-  <img src="docs/banner.png" alt="One Pill" width="100%">
+  <img src="docs/banner.png" alt="Isshin" width="100%">
 </p>
 
 <p align="center">
-  <a href="https://filthyl.github.io/onepill/"><b>Open the web app</b></a> ·
-  <a href="https://github.com/FilthyL/onepill/releases/download/android/onepill.apk"><b>Download for Android</b></a>
+  <a href="https://filthyl.github.io/isshin/"><b>Open the web app</b></a> ·
+  <a href="https://github.com/FilthyL/isshin/releases/download/android/isshin.apk"><b>Download for Android</b></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/FilthyL/onepill/actions/workflows/pages.yml"><img alt="Website" src="https://github.com/FilthyL/onepill/actions/workflows/pages.yml/badge.svg"></a>
-  <a href="https://github.com/FilthyL/onepill/actions/workflows/android.yml"><img alt="Android build" src="https://github.com/FilthyL/onepill/actions/workflows/android.yml/badge.svg"></a>
+  <a href="https://github.com/FilthyL/isshin/actions/workflows/pages.yml"><img alt="Website" src="https://github.com/FilthyL/isshin/actions/workflows/pages.yml/badge.svg"></a>
+  <a href="https://github.com/FilthyL/isshin/actions/workflows/android.yml"><img alt="Android build" src="https://github.com/FilthyL/isshin/actions/workflows/android.yml/badge.svg"></a>
   <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-161514"></a>
 </p>
 
-**One Pill** is a focus tracker for the things you watch, play and read. You keep one game, one series, one movie, one book, one anime and one manga going at a time, and nothing else. Finish it, or write down why you're letting it go.
+**Isshin** (一心, “one heart, one mind”) is a focus tracker for the things you watch, play and read. You keep one game, one series, one movie, one book, one anime and one manga going at a time, and nothing else. Finish it, or write down why you're letting it go.
 
 Your backlog stays out of sight, and nothing is ever recommended.
 
@@ -29,25 +29,25 @@ Your backlog stays out of sight, and nothing is ever recommended.
 
 ## Features
 
-- **One pill per category.** Game, series, movie, book, anime and manga. Each sits inside an ensō that closes a little more for every day you keep at it.
+- **One at a time, per category.** Game, series, movie, book, anime and manga. Each sits inside an ensō that closes a little more for every day you keep at it.
 - **Search with covers.** Type a title and pick from a dropdown with covers and a suggested completion.
 - **Progress.** Season and episode for series, episode for anime, and chapter for manga and books. "Mark today" asks where you are.
 - **Leaving takes a reason.** Letting something go needs at least 20 characters, so quitting is a decision, not a drift.
 - **Log.** Everything you finished, stamped 済, and everything you let go, with the reason you gave.
-- **Activity.** A month heat map of the days you showed up, plus your most active pill in each category.
+- **Activity.** A month heat map of the days you showed up, plus what you were most into in each category.
 - **Import your lists.** Letterboxd, Goodreads, StoryGraph, IMDb, Steam, Trakt, MyAnimeList, or pasted titles.
 
 <p align="center">
   <img src="docs/activity-desktop.jpg" alt="Activity: a month heat map" width="49%">
-  <img src="docs/log-desktop.jpg" alt="Log: finished and let-go pills" width="49%">
+  <img src="docs/log-desktop.jpg" alt="Log: what you finished and let go" width="49%">
 </p>
 
 ## Install
 
 | Where | How |
 | --- | --- |
-| **Android** | Download [onepill.apk](https://github.com/FilthyL/onepill/releases/download/android/onepill.apk) on your phone and open it. Android asks once to allow installs from your browser. |
-| **Any browser** | Open [filthyl.github.io/onepill](https://filthyl.github.io/onepill/). In Chrome or Edge, choose *Install app* to add it to your home screen or desktop. It works offline. |
+| **Android** | Download [isshin.apk](https://github.com/FilthyL/isshin/releases/download/android/isshin.apk) on your phone and open it. Android asks once to allow installs from your browser. |
+| **Any browser** | Open [filthyl.github.io/isshin](https://filthyl.github.io/isshin/). In Chrome or Edge, choose *Install app* to add it to your home screen or desktop. It works offline. |
 
 ## Privacy
 
@@ -73,7 +73,7 @@ npm test        # node --test
 | `js/views/` | Now, Lists, Log, Activity, and the dialogs |
 | `js/ui/ink.js` | The generated ensō, brushstrokes and seals |
 
-Every push to `main` deploys the website (`.github/workflows/pages.yml`) and builds the Android app with Capacitor (`.github/workflows/android.yml`). The APK is published to the [android release](https://github.com/FilthyL/onepill/releases/tag/android).
+Every push to `main` deploys the website (`.github/workflows/pages.yml`) and builds the Android app with Capacitor (`.github/workflows/android.yml`). The APK is published to the [android release](https://github.com/FilthyL/isshin/releases/tag/android).
 
 ## Credits
 

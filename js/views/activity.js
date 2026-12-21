@@ -1,9 +1,9 @@
 // The heat map: a month as a calendar or a year as twelve small ones, for
 // everything or one category. Its ink (shu, sumi, ai, koke) is read from the
 // saved prefs; there is no picker yet, that is for a settings page. Beside it, the busiest
-// pill in each category; or, when nothing happened, the last one you were on.
+// title in each category; or, when nothing happened, the last one you were on.
 import { MEDIA, MEDIA_BY_ID } from '../config.js';
-import { activity, dayKey, dayPills, firstActive, fromDayKey, progressText } from '../model.js';
+import { activity, dayKey, dayItems, firstActive, fromDayKey, progressText } from '../model.js';
 import { $, html, raw, plural } from '../ui/dom.js';
 
 const monthFmt = new Intl.DateTimeFormat(undefined, { month: 'long', year: 'numeric' });
@@ -35,8 +35,8 @@ let picked = null;
 
 const ym = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
 const shift = (m, n) => { const [y, mo] = m.split('-').map(Number); return ym(new Date(y, mo - 1 + n, 1)); };
-// One pill that day is the lightest shade, four or more the darkest.
-const level = (events) => Math.min(4, dayPills(events).length);
+// One title that day is the lightest shade, four or more the darkest.
+const level = (events) => Math.min(4, dayItems(events).length);
 
 function bounds(state) {
   const last = dayKey().slice(0, 7);
@@ -46,8 +46,8 @@ function bounds(state) {
 const clamp = (m, { first, last }) => (m < first ? first : m > last ? last : m);
 
 function phrase(events) {
-  const pills = dayPills(events);
-  return pills.length ? pills.map((p) => `${p.kinds.map((k) => VERB[k]).join(' and ')} ${p.title}`).join(', ') : 'nothing';
+  const items = dayItems(events);
+  return items.length ? items.map((p) => `${p.kinds.map((k) => VERB[k]).join(' and ')} ${p.title}`).join(', ') : 'nothing';
 }
 
 function cell(key, days, today, withNumber) {
@@ -111,15 +111,15 @@ export function renderActivity(state) {
     ? html`<b>${dayFmt.format(fromDayKey(picked))}</b> · ${phrase(days[picked])}`
     : '';
 
-  // The busiest pill in each category in this period; or, if it was empty,
-  // the last pill you were on up to then.
+  // The busiest title in each category in this period; or, if it was empty,
+  // the last one you were on up to then.
   const top = MEDIA.map((md) => perItem.filter((p) => p.medium === md.id && p.active > 0)
     .sort((a, b) => b.active - a.active || String(b.last).localeCompare(String(a.last)))[0]).filter(Boolean);
   const recent = top.length ? [] : perItem.filter((p) => p.last).sort((a, b) => b.last.localeCompare(a.last)).slice(0, 1);
   const when = isYear ? period : first.getFullYear() === new Date().getFullYear() ? monthName.format(first) : monthFmt.format(first);
   $('#act-top-h').textContent = top.length
     ? (isNow ? `Most active this ${unit}` : `Most active in ${when}`)
-    : recent.length ? (isNow ? 'Your most recent pill' : `Your last pill before ${when}`) : '';
+    : recent.length ? (isNow ? 'Most recently' : `Last, before ${when}`) : '';
   const none = prefs.show === 'all' ? 'Nothing yet. Start something on Now.' : `No ${MEDIA_BY_ID[prefs.show].plural} yet.`;
   $('#act-top').innerHTML = [...top, ...recent].map((p) => {
     const md = MEDIA_BY_ID[p.medium];

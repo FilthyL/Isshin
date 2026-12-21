@@ -168,16 +168,16 @@ export function setProgress(goal, p) {
 
 /* ---------- activity: what happened on which day ---------- */
 
-// Every pill, going or closed.
-const allPills = (state) => [
+// Everything, going or closed.
+const allItems = (state) => [
   ...Object.values(state.slots).filter(Boolean).map((g) => ({ ...g, status: 'going', endedOn: null })),
   ...state.log.map((e) => ({ ...e, status: e.outcome })),
 ];
 
 // What happened in a period ('YYYY' or 'YYYY-MM'), optionally for one medium:
-// the day each pill started, each day you showed up, and the day it ended.
+// the day each one started, each day you showed up, and the day it ended.
 // `last` is the latest day touched up to the end of the period, so an empty
-// month can point back at the pill you were on, never at a later one.
+// month can point back at what you were on, never at a later one.
 export function activity(state, period, medium = 'all') {
   const within = (d) => !!d && d.startsWith(period);
   const upTo = (d) => !!d && d.slice(0, period.length) <= period;
@@ -186,7 +186,7 @@ export function activity(state, period, medium = 'all') {
     if (within(day)) (days[day] ||= []).push({ medium: it.medium, id: it.id, title: it.title, kind });
   };
   const perItem = [];
-  for (const it of allPills(state)) {
+  for (const it of allItems(state)) {
     if (medium !== 'all' && it.medium !== medium) continue;
     const checkins = it.checkins || [];
     const marks = checkins.filter(within);
@@ -204,22 +204,22 @@ export function activity(state, period, medium = 'all') {
 // The earliest day anything happened, or null with no history.
 export function firstActive(state) {
   let first = null;
-  for (const it of allPills(state)) {
+  for (const it of allItems(state)) {
     for (const d of [it.startedOn, ...(it.checkins || [])]) if (d && (!first || d < first)) first = d;
   }
   return first;
 }
 
-// A day's events, one line per pill: started and finished the same day
+// A day's events, one line per title: started and finished the same day
 // reads once, and showing up only counts when nothing else happened.
-export function dayPills(events = []) {
-  const byPill = new Map();
+export function dayItems(events = []) {
+  const byItem = new Map();
   for (const e of events) {
     const k = e.id || e.medium + e.title;
-    if (!byPill.has(k)) byPill.set(k, { medium: e.medium, title: e.title, kinds: new Set() });
-    byPill.get(k).kinds.add(e.kind);
+    if (!byItem.has(k)) byItem.set(k, { medium: e.medium, title: e.title, kinds: new Set() });
+    byItem.get(k).kinds.add(e.kind);
   }
-  return [...byPill.values()].map((p) => {
+  return [...byItem.values()].map((p) => {
     const kinds = ['started', 'finished', 'let-go'].filter((k) => p.kinds.has(k));
     return { medium: p.medium, title: p.title, kinds: kinds.length ? kinds : ['showed-up'] };
   });
@@ -250,7 +250,7 @@ export function toBackup(state) {
 }
 export function fromBackup(json) {
   const b = typeof json === 'string' ? JSON.parse(json) : json;
-  if (!b || b.app !== 'one-thing-at-a-time') throw new Error('This is not a One Pill backup.');
+  if (!b || b.app !== 'one-thing-at-a-time') throw new Error('This is not an Isshin backup.');
   const s = emptyState();
   for (const m of MEDIA) {
     const g = b.slots && b.slots[m.id];

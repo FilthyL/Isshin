@@ -1,11 +1,11 @@
 {
-  "name": "onepill",
+  "name": "isshin",
   "version": "1.0.0",
   "private": true,
   "type": "module",
   "description": "One game, one series, one movie, one book, one anime and one manga at a time.",
-  "homepage": "https://filthyl.github.io/onepill/",
-  "repository": "github:FilthyL/onepill",
+  "homepage": "https://filthyl.github.io/isshin/",
+  "repository": "github:FilthyL/isshin",
   "license": "MIT",
   "scripts": {
     "test": "node --test \"test/*.test.js\"",

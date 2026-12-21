@@ -98,7 +98,7 @@ test('backups round trip and refuse foreign data', () => {
   const back = m.fromBackup(JSON.stringify(m.toBackup(st)));
   assert.equal(back.pile.book[0].title, 'Piranesi');
   assert.equal(back.slots.movie.title, 'Stalker');
-  assert.throws(() => m.fromBackup('{"hello":1}'), /not a One Pill/);
+  assert.throws(() => m.fromBackup('{"hello":1}'), /not an Isshin/);
 });
 
 test('normalize repairs partial state', () => {
@@ -155,12 +155,12 @@ test('activity filters by medium, spans a year, and never looks ahead for "last"
   assert.equal(m.firstActive(m.emptyState()), null);
 });
 
-test('dayPills reads one line per pill', () => {
+test('dayItems reads one line per title', () => {
   const ev = [
     { id: 'a', medium: 'movie', title: 'Perfect Days', kind: 'showed-up' },
     { id: 'a', medium: 'movie', title: 'Perfect Days', kind: 'started' },
     { id: 'a', medium: 'movie', title: 'Perfect Days', kind: 'finished' },
     { id: 'b', medium: 'game', title: 'Sekiro', kind: 'showed-up' },
   ];
-  assert.deepEqual(m.dayPills(ev).map((p) => [p.title, p.kinds]), [['Perfect Days', ['started', 'finished']], ['Sekiro', ['showed-up']]]);
+  assert.deepEqual(m.dayItems(ev).map((p) => [p.title, p.kinds]), [['Perfect Days', ['started', 'finished']], ['Sekiro', ['showed-up']]]);
 });
