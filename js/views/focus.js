@@ -82,7 +82,7 @@ function emptySlot(m, waiting, ready) {
 export function renderFocus(root, state, { ready, current }) {
   const today = dayKey();
   const s = stats(state.log, state.slots, today);
-  $('#today-line').textContent = `${todayLine()} · ${s.held} of ${MEDIA.length} going`;
+  $('#today-line').textContent = todayLine();
   $('#rail').innerHTML = MEDIA.map((m) => html`
     <button type="button" data-goto="${m.id}" class="${state.slots[m.id] ? 'is-held' : ''}" ${m.id === current ? raw('aria-current="true"') : ''} aria-label="${`${m.label}: ${state.slots[m.id] ? state.slots[m.id].title : 'nothing yet'}`}">
       <span class="r-jp">${m.jp}</span><span class="r-en">${m.label}</span>
