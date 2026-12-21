@@ -5,6 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>One Pill</title>
 <meta name="claude:search" content="One Pill is a personal focus tracker that lets you keep only one game, one series, one movie and one book at a time, each shown full screen on its own. You import backlogs from Letterboxd, Steam, Goodreads and others, they stay hidden, and to quit or switch you must write a reason of at least 20 characters. Ink-on-paper Japanese design: a brushstroke 一 mark, Zen ensō circles that close as days pass, and red hanko seals for committing and finishing. Series, anime, manga and books track season, episode or chapter.">
+<meta name="description" content="One game, one series, one movie, one book, one anime, one manga. Until it’s done.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="One Pill">
+<meta property="og:title" content="One Pill">
+<meta property="og:description" content="One game, one series, one movie, one book, one anime, one manga. Until it’s done.">
+<meta property="og:url" content="https://filthyl.github.io/onepill/">
+<meta property="og:image" content="https://filthyl.github.io/onepill/icons/social.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#f4f3ef" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#141413" media="(prefers-color-scheme: dark)">
@@ -19,7 +29,7 @@
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
-  <a class="brand" href="#focus" aria-label="One Pill, home"><span class="brand-enso" data-enso="77"></span><span class="brand-name">one pill</span></a>
+  <a class="brand" href="#focus" aria-label="One Pill, home"><span class="brand-enso" data-enso="77"></span><span class="brand-name">One Pill</span></a>
   <p class="today-line" id="today-line"></p>
   <nav class="nav" aria-label="Pages">
     <a href="#focus">Now</a>
@@ -35,7 +45,7 @@
 <section class="page focus" id="page-focus" aria-label="What I’m on now">
   <h1 class="sr">What I’m on now</h1>
   <div id="slots"></div>
-  <nav class="rail" id="rail" aria-label="Slots"></nav>
+  <nav class="rail" id="rail" aria-label="Categories"></nav>
 </section>
 
 <section class="page" id="page-lists" aria-labelledby="lists-h" hidden>
@@ -47,12 +57,12 @@
       <span class="drop-enso" data-enso="404"></span>
       <div class="brands" id="brands" role="group" aria-label="Import from"></div>
       <p class="brand-tip" id="brand-tip" aria-live="polite"></p>
-      <p class="drop-big">Drop an export</p>
+      <p class="drop-big">Drop an export file</p>
       <label class="btn">Choose a file<input type="file" id="file" accept=".zip,.csv,.tsv,.json,.txt" hidden></label>
     </div>
     <form class="paste" id="paste-form" onsubmit="return false">
       <p class="paste-h">Or paste titles</p>
-      <div class="seg" role="radiogroup" aria-label="These are">
+      <div class="seg" role="radiogroup" aria-label="Type of titles">
         <label><input type="radio" name="pasteMedium" value="game" checked><span>Games</span></label>
         <label><input type="radio" name="pasteMedium" value="series"><span>Series</span></label>
         <label><input type="radio" name="pasteMedium" value="movie"><span>Movies</span></label>
@@ -81,7 +91,7 @@
   <details class="backup">
     <summary>Backup</summary>
     <div class="row"><button type="button" class="btn" id="backup-copy">Copy backup</button></div>
-    <textarea id="backup-text" rows="4" placeholder="Paste a backup to restore" aria-label="Backup"></textarea>
+    <textarea id="backup-text" rows="4" placeholder="Paste a backup here to restore it" aria-label="Backup"></textarea>
     <div class="row"><button type="button" class="btn" id="backup-restore">Restore</button></div>
   </details>
 </section>

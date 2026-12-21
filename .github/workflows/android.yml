@@ -48,5 +48,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release delete android --yes --cleanup-tag || true
-          gh release create android onepill.apk --target "$GITHUB_SHA" --title "One Pill for Android" \
-            --notes "Latest build from main (${GITHUB_SHA::7}). Open this page on your phone, download onepill.apk and open it to install."
+          cat > notes.md <<NOTES
+          One Pill for Android, built from \`${GITHUB_SHA::7}\`.
+
+          **Install:** download \`onepill.apk\` below on your phone and open it. Android asks once to allow installs from your browser.
+
+          **Update:** install the new APK over the old one. Your data stays.
+          NOTES
+          gh release create android onepill.apk --target "$GITHUB_SHA" --title "One Pill for Android" --notes-file notes.md

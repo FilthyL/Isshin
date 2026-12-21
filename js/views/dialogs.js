@@ -109,7 +109,7 @@ export function openPicker(store, medium, { onHeld }) {
         close(dlg);
         onHeld(it);
         if (!it.cover) findCover(medium, it.title, it.year).then((c) => c && store.state.slots[medium]?.key === it.key && store.setCover(medium, c));
-      } catch (err) { toast(err.message || 'That did not save.'); }
+      } catch (err) { toast(err.message || 'That didn’t save. Try again.'); }
     };
     $('#pick-hold').focus();
   };
@@ -183,7 +183,7 @@ export function openProgress(store, medium, { mark = false, onDone } = {}) {
       await store.updateProgress(medium, p, mark);
       close(dlg);
       if (onDone) onDone();
-    } catch (err) { toast(err.message || 'That didn’t save.'); }
+    } catch (err) { toast(err.message || 'That didn’t save. Try again.'); }
   };
   dlg.showModal();
   $(`#prog-${last.key}`).select();
@@ -200,7 +200,7 @@ export function openLetGo(store, medium, { onDone }) {
     $('#letgo-count').textContent = `${n} / ${RULES.minReason}`;
     $('#letgo-meter').style.setProperty('--p', Math.min(1, n / RULES.minReason).toFixed(3));
     $('#letgo-meter').classList.toggle('full', left <= 0);
-    $('#letgo-note').textContent = n > 0 && left > 0 ? `${left} to go` : '';
+    $('#letgo-note').textContent = n > 0 && left > 0 ? `${left} more ${left === 1 ? 'character' : 'characters'}` : '';
     go.disabled = left > 0;
   };
   ta.oninput = update;
@@ -211,7 +211,7 @@ export function openLetGo(store, medium, { onDone }) {
       const entry = await store.letGo(medium, ta.value);
       close(dlg);
       onDone(entry);
-    } catch (err) { toast(err.message || 'That did not save.'); }
+    } catch (err) { toast(err.message || 'That didn’t save. Try again.'); }
   };
   update();
   dlg.showModal();
@@ -230,7 +230,7 @@ export function openFinish(store, medium, { onDone }) {
       const entry = await store.finish(medium, note.value);
       close(dlg);
       onDone(entry);
-    } catch (err) { toast(err.message || 'That did not save.'); }
+    } catch (err) { toast(err.message || 'That didn’t save. Try again.'); }
   };
   dlg.showModal();
   note.focus();

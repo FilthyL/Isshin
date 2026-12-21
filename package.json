@@ -1,8 +1,12 @@
 {
-  "name": "one-thing-at-a-time",
+  "name": "onepill",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Hold one game, one series, one movie and one book at a time.",
+  "description": "One game, one series, one movie, one book, one anime and one manga at a time.",
+  "homepage": "https://filthyl.github.io/onepill/",
+  "repository": "github:FilthyL/onepill",
+  "license": "MIT",
   "scripts": {
     "test": "node --test \"test/*.test.js\"",
     "serve": "python3 -m http.server 8080"

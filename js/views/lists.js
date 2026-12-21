@@ -62,7 +62,7 @@ export function bindLists(store, isReady) {
   $('#brands').addEventListener('click', (e) => { e.stopPropagation(); const b = e.target.closest('[data-brand]'); if (b) showTip(b.dataset.brand); });
   $('#brands').addEventListener('pointerover', (e) => { const b = e.target.closest('[data-brand]'); if (b) showTip(b.dataset.brand); });
   $('#brands').addEventListener('focusin', (e) => { const b = e.target.closest('[data-brand]'); if (b) showTip(b.dataset.brand); });
-  const fail = (err) => { pending = null; renderPreview(); toast(err?.message || 'That file could not be read.'); };
+  const fail = (err) => { pending = null; renderPreview(); toast(err?.message || 'That file couldn’t be read.'); };
 
   const takeFile = async (file) => {
     if (!file) return;
@@ -78,7 +78,7 @@ export function bindLists(store, isReady) {
 
   $('#paste-go').addEventListener('click', () => {
     const text = $('#paste').value;
-    if (!text.trim()) { toast('Paste titles first.'); return; }
+    if (!text.trim()) { toast('Paste some titles first.'); return; }
     const medium = $('#paste-form').elements.pasteMedium.value;
     const r = readText(text);
     for (const g of r.groups) if (!g.medium) g.medium = medium;
@@ -88,7 +88,7 @@ export function bindLists(store, isReady) {
   $('#import-result').addEventListener('click', async (e) => {
     if (e.target.id === 'import-cancel') { pending = null; renderPreview(); return; }
     if (e.target.id !== 'import-go' || !pending) return;
-    if (!isReady()) { toast('Still connecting.'); return; }
+    if (!isReady()) { toast('Still connecting. Try again in a moment.'); return; }
     let added = 0, skipped = 0;
     const box = $('#import-result');
     for (const [i, g] of pending.groups.entries()) {
@@ -101,7 +101,7 @@ export function bindLists(store, isReady) {
     pending = null;
     renderPreview();
     if ($('#paste').value) $('#paste').value = '';
-    toast(added ? `Added ${added.toLocaleString()}${skipped ? `, ${skipped} already there` : ''}.` : 'Already there.');
+    toast(added ? `Added ${added.toLocaleString()}${skipped ? `, ${skipped} already there` : ''}.` : 'All of those were already in your lists.');
   });
 
   $('#pile-details').addEventListener('toggle', () => { if ($('#pile-details').open) renderPile(store.state); });
@@ -117,14 +117,14 @@ export function bindLists(store, isReady) {
     try { await navigator.clipboard.writeText(text); toast('Backup copied.'); } catch {
       $('#backup-text').value = text;
       $('#backup-text').select();
-      toast('Copy it from the box.');
+      toast('Copy it from the box below.');
     }
   });
   let armed = false;
   $('#backup-restore').addEventListener('click', async () => {
     let next;
     try { next = fromBackup($('#backup-text').value); } catch (err) { toast(err.message); return; }
-    if (!armed) { armed = true; $('#backup-restore').textContent = 'Replace everything? Click again'; setTimeout(() => { armed = false; $('#backup-restore').textContent = 'Restore'; }, 5000); return; }
+    if (!armed) { armed = true; $('#backup-restore').textContent = 'Replace everything? Click again to confirm.'; setTimeout(() => { armed = false; $('#backup-restore').textContent = 'Restore'; }, 5000); return; }
     armed = false;
     $('#backup-restore').textContent = 'Restore';
     await store.restore(next);

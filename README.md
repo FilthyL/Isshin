@@ -1,28 +1,84 @@
-# One Pill
+<p align="center">
+  <img src="docs/banner.png" alt="One Pill" width="100%">
+</p>
 
-**Live:** https://filthyl.github.io/onepill/
+<p align="center">
+  <a href="https://filthyl.github.io/onepill/"><b>Open the web app</b></a> ·
+  <a href="https://github.com/FilthyL/onepill/releases/download/android/onepill.apk"><b>Download for Android</b></a>
+</p>
 
-Deploys to GitHub Pages on every push to `main`. Your data is saved in your browser.
+<p align="center">
+  <a href="https://github.com/FilthyL/onepill/actions/workflows/pages.yml"><img alt="Website" src="https://github.com/FilthyL/onepill/actions/workflows/pages.yml/badge.svg"></a>
+  <a href="https://github.com/FilthyL/onepill/actions/workflows/android.yml"><img alt="Android build" src="https://github.com/FilthyL/onepill/actions/workflows/android.yml/badge.svg"></a>
+  <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-161514"></a>
+</p>
 
-**Android:** download [onepill.apk](https://github.com/FilthyL/onepill/releases/download/android/onepill.apk) from the [Android release](https://github.com/FilthyL/onepill/releases/tag/android), or open the site in Chrome and choose *Install app*.
+**One Pill** is a focus tracker for the things you watch, play and read. You keep one game, one series, one movie, one book, one anime and one manga going at a time, and nothing else. Finish it, or write down why you're letting it go.
 
-Hold one game, one series, one movie, one book, one anime and one manga. Series, anime, manga and books track season, episode or chapter. Finish it, or write down why you're letting it go (20 characters minimum). Your backlogs stay hidden and nothing is ever recommended.
+Your backlog stays out of sight, and nothing is ever recommended.
 
-**Imports:** Letterboxd, Steam, Goodreads, StoryGraph, IMDb, Trakt, MyAnimeList, or pasted titles.
+<p align="center">
+  <img src="docs/now-desktop.jpg" alt="The Now page on a desktop browser" width="100%">
+</p>
 
-## Code
+<p align="center">
+  <img src="docs/now-phone.jpg" alt="A series on the Android app" width="32%">
+  <img src="docs/manga-phone.jpg" alt="A manga with its chapter progress" width="32%">
+  <img src="docs/progress-phone.jpg" alt="Updating the chapter you're on" width="32%">
+</p>
 
-Plain ES modules, no build step, no dependencies.
+## Features
 
-- `js/config.js`: media and rules. Add a medium here.
-- `js/importers/`: one entry per import source.
-- `js/model.js`, `js/store.js`: logic and state.
-- `js/persist/`: account storage on claude.ai, browser storage elsewhere.
-- `js/ui/ink.js`: the generated ensō, brushstrokes and seals.
+- **One pill per category.** Game, series, movie, book, anime and manga. Each sits inside an ensō that closes a little more for every day you keep at it.
+- **Search with covers.** Type a title and pick from a dropdown with covers and a suggested completion.
+- **Progress.** Season and episode for series, episode for anime, and chapter for manga and books. "Mark today" asks where you are.
+- **Leaving takes a reason.** Letting something go needs at least 20 characters, so quitting is a decision, not a drift.
+- **Log.** Everything you finished, stamped 済, and everything you let go, with the reason you gave.
+- **Activity.** A month heat map of the days you showed up, plus your most active pill in each category.
+- **Import your lists.** Letterboxd, Goodreads, StoryGraph, IMDb, Steam, Trakt, MyAnimeList, or pasted titles.
+
+<p align="center">
+  <img src="docs/activity-desktop.jpg" alt="Activity: a month heat map" width="49%">
+  <img src="docs/log-desktop.jpg" alt="Log: finished and let-go pills" width="49%">
+</p>
+
+## Install
+
+| Where | How |
+| --- | --- |
+| **Android** | Download [onepill.apk](https://github.com/FilthyL/onepill/releases/download/android/onepill.apk) on your phone and open it. Android asks once to allow installs from your browser. |
+| **Any browser** | Open [filthyl.github.io/onepill](https://filthyl.github.io/onepill/). In Chrome or Edge, choose *Install app* to add it to your home screen or desktop. It works offline. |
+
+## Privacy
+
+Everything you add is stored on your device: in the app's own storage on Android, or in your browser's storage on the web. There are no accounts, no analytics and no server.
+
+When you search for a title, the text you type goes to the public catalogues that provide covers: Wikipedia, TVMaze, Open Library, AniList and MyAnimeList (through Jikan). To move your data between devices, use **Lists → Backup**.
+
+## Development
+
+Plain ES modules, with no framework, no build step and no runtime dependencies.
 
 ```sh
-python3 -m http.server 8080   # run locally
-npm test                      # 22 tests
+npm run serve   # http://localhost:8080
+npm test        # node --test
 ```
 
-Brand icons come from [Simple Icons](https://simpleicons.org) (CC0).
+| Path | What's there |
+| --- | --- |
+| `js/config.js` | The categories and rules. Add a category here. |
+| `js/model.js`, `js/store.js` | Logic and state |
+| `js/importers/` | One entry per import source |
+| `js/covers.js` | Cover and title search |
+| `js/views/` | Now, Lists, Log, Activity, and the dialogs |
+| `js/ui/ink.js` | The generated ensō, brushstrokes and seals |
+
+Every push to `main` deploys the website (`.github/workflows/pages.yml`) and builds the Android app with Capacitor (`.github/workflows/android.yml`). The APK is published to the [android release](https://github.com/FilthyL/onepill/releases/tag/android).
+
+## Credits
+
+Typefaces: Shippori Mincho B1 and Zen Kaku Gothic New. Import icons: [Simple Icons](https://simpleicons.org) (CC0); the brands are their owners' trademarks. Covers come from the catalogues listed under Privacy.
+
+## License
+
+[MIT](LICENSE)
