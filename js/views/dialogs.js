@@ -5,6 +5,7 @@ import { makeItem, normTitle, reasonLength, searchPile } from '../model.js';
 import { $, html, plural, toast } from '../ui/dom.js';
 import { enso, seal, hash } from '../ui/ink.js';
 import { searchOnline, findCover } from '../covers.js';
+import { downloadUrl } from '../update.js';
 
 const close = (dlg) => { if (dlg.open) dlg.close(); };
 for (const dlg of document.querySelectorAll('dialog')) {
@@ -259,4 +260,12 @@ export function ceremony({ kind, title, line, seedKey }) {
   el.focus();
   clearTimeout(ceremonyTimer);
   ceremonyTimer = setTimeout(end, done ? 2600 : 1600);
+}
+
+// ---------- a new version ----------
+export function openUpdate({ version, notes }) {
+  $('#update-kicker').textContent = `Version ${version}`;
+  $('#update-notes').innerHTML = html`${notes.map((n) => html`<li>${n}</li>`)}`;
+  $('#update-get').href = downloadUrl(version);
+  $('#dlg-update').showModal();
 }

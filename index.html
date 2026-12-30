@@ -140,7 +140,7 @@
 
 </main>
 
-<footer class="foot"><span data-ichi="5" data-w="240" data-h="60" class="foot-ichi"></span></footer>
+<footer class="foot"><span data-ichi="5" data-w="240" data-h="60" class="foot-ichi"></span><button type="button" class="link" id="foot-update" hidden>Get the new Isshin</button></footer>
 
 <dialog id="dlg-pick" aria-labelledby="pick-h">
   <div class="dlg">
@@ -196,6 +196,16 @@
     <h2 class="big-title" id="progress-title"></h2>
     <div class="steppers" id="progress-fields"></div>
     <div class="dlg-actions"><button type="button" class="link" data-close>Cancel</button><button type="submit" class="btn ink" id="progress-save">Save</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlg-update" aria-labelledby="update-title">
+  <form class="dlg" method="dialog">
+    <p class="kicker" id="update-kicker"></p>
+    <h2 class="big-title" id="update-title">There’s a new Isshin</h2>
+    <ul class="news" id="update-notes"></ul>
+    <p class="small">Tap Get it, then open the file when it’s downloaded. Everything you’ve logged stays.</p>
+    <div class="dlg-actions"><button type="submit" class="link">Later</button><a class="btn glow" id="update-get" target="_blank" rel="noopener">Get it</a></div>
   </form>
 </dialog>
 

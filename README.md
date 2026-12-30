@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://filthyl.github.io/isshin/"><b>Open the web app</b></a> ·
-  <a href="https://github.com/FilthyL/isshin/releases/download/android/isshin.apk"><b>Download for Android</b></a>
+  <a href="https://github.com/FilthyL/isshin/releases/latest/download/isshin.apk"><b>Download for Android</b></a>
 </p>
 
 <p align="center">
@@ -46,14 +46,14 @@ Your backlog stays out of sight, and nothing is ever recommended.
 
 | Where | How |
 | --- | --- |
-| **Android** | Download [isshin.apk](https://github.com/FilthyL/isshin/releases/download/android/isshin.apk) on your phone and open it. Android asks once to allow installs from your browser. |
+| **Android** | Download [isshin.apk](https://github.com/FilthyL/isshin/releases/latest/download/isshin.apk) on your phone and open it. Android asks once to allow installs from your browser. The app tells you when there's a new version. |
 | **Any browser** | Open [filthyl.github.io/isshin](https://filthyl.github.io/isshin/). In Chrome or Edge, choose *Install app* to add it to your home screen or desktop. It works offline. |
 
 ## Privacy
 
 Everything you add is stored on your device: in the app's own storage on Android, or in your browser's storage on the web. There are no accounts, no analytics and no server.
 
-When you search for a title, the text you type goes to the public catalogues that provide covers: Wikipedia, TVMaze, Open Library, AniList and MyAnimeList (through Jikan). To move your data between devices, use **Lists → Backup**.
+When you search for a title, the text you type goes to the public catalogues that provide covers: Wikipedia, TVMaze, Open Library, AniList and MyAnimeList (through Jikan). Once a day, the Android app asks GitHub if there's a new version; nothing you've written is sent. To move your data between devices, use **Lists → Backup**.
 
 ## Development
 
@@ -73,7 +73,9 @@ npm test        # node --test
 | `js/views/` | Now, Lists, Log, Activity, and the dialogs |
 | `js/ui/ink.js` | The generated ensō, brushstrokes and seals |
 
-Every push to `main` deploys the website (`.github/workflows/pages.yml`) and builds the Android app with Capacitor (`.github/workflows/android.yml`). The APK is published to the [android release](https://github.com/FilthyL/isshin/releases/tag/android).
+Every push to `main` deploys the website (`.github/workflows/pages.yml`) and builds the Android app with Capacitor (`.github/workflows/android.yml`). 
+
+**To release a new version of the app:** write what's new at the top of `CHANGELOG.md`, change the number in `package.json` and `js/version.js`, and push to `main`. It becomes a [release](https://github.com/FilthyL/isshin/releases), and phones with Isshin hear about it within a day (`js/update.js`). The key in `tools/isshin.keystore` is public on purpose: it only gives every build the same signature, so updates install over each other.
 
 ## Credits
 

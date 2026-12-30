@@ -1,7 +1,7 @@
 // Offline support. Network first, so a new deploy shows up straight away;
 // the saved copy is only used when there is no connection.
 const CACHE = 'one-thing-v1';
-const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'css/app.css', 'js/app.js', 'js/config.js', 'js/model.js', 'js/store.js',
+const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'css/app.css', 'js/app.js', 'js/config.js', 'js/model.js', 'js/store.js', 'js/update.js', 'js/version.js',
   'js/covers.js', 'js/persist/local.js', 'js/persist/cloud.js', 'js/importers/index.js', 'js/importers/csv.js', 'js/importers/zip.js',
   'js/ui/dom.js', 'js/ui/ink.js', 'js/ui/brands.js', 'js/views/focus.js', 'js/views/lists.js', 'js/views/ledger.js', 'js/views/dialogs.js',
   'icons/icon-192.png', 'icons/icon-512.png'];

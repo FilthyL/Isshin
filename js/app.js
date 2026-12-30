@@ -10,7 +10,9 @@ import { findCover } from './covers.js';
 import { renderLists, bindLists } from './views/lists.js';
 import { renderLedger } from './views/ledger.js';
 import { renderActivity, bindActivity } from './views/activity.js';
-import { openPicker, openLetGo, openFinish, openProgress, ceremony } from './views/dialogs.js';
+import { openPicker, openLetGo, openFinish, openProgress, openUpdate, ceremony } from './views/dialogs.js';
+import { findUpdate, markSeen } from './update.js';
+import { dayKey } from './model.js';
 import { $, plural, toast } from './ui/dom.js';
 import { ichi, enso } from './ui/ink.js';
 
@@ -200,6 +202,18 @@ if (splash) {
   store.use(withPaint(cloud));
   setTimeout(() => { if (!ready) { mode = 'waiting'; render(); } }, 10000);
 })();
+
+// The Android app mentions a new version once. After that the link stays at the
+// foot of the page.
+let update = null;
+async function lookForUpdate() {
+  update = await findUpdate(dayKey());
+  $('#foot-update').hidden = !update;
+  if (update?.first && !document.querySelector('dialog[open]') && $('#ceremony').hidden) { markSeen(update.version); openUpdate(update); }
+}
+$('#foot-update').addEventListener('click', () => openUpdate(update));
+document.addEventListener('visibilitychange', () => { if (!document.hidden) lookForUpdate(); });
+setTimeout(lookForUpdate, 2500); // after the opening
 
 // Installable app: works offline once opened. (Skipped where the host forbids it.)
 if ('serviceWorker' in navigator && location.protocol === 'https:' && !window.Capacitor) {

@@ -505,3 +505,9 @@ dialog[open] { animation: lift .3s cubic-bezier(.2, .7, .2, 1); }
 }
 @media (max-width: 640px) { .act-show { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; scrollbar-width: none; } .act-show::-webkit-scrollbar { display: none; } .act-show button { flex: none; } }
 @media (max-width: 640px) { .act-show { -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent); mask-image: linear-gradient(90deg, #000 85%, transparent); } .act-show:has(button:last-child[aria-pressed=true]) { -webkit-mask-image: none; mask-image: none; } }
+
+/* ---------- a new version ---------- */
+.news { margin: 0 0 18px; padding: 0; list-style: none; }
+.news li { padding: 8px 0 8px 22px; text-indent: -22px; border-bottom: 1px solid var(--rule); }
+.news li::before { content: "一"; display: inline-block; width: 22px; text-indent: 0; font: 800 13px/1 var(--mincho); color: var(--seal); }
+a.btn { text-decoration: none; }
