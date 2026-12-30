@@ -42,9 +42,16 @@ jobs:
       # and proves nothing about who built an APK.
       - name: Number and sign it
         run: |
-          mkdir -p ~/.android && cp tools/isshin.keystore ~/.android/debug.keystore
           v=$(node -p "require('./package.json').version")
           sed -i "s/versionCode 1$/versionCode $((GITHUB_RUN_NUMBER + 1))/; s/versionName \"1.0\"/versionName \"$v\"/" android/app/build.gradle
+          cat >> android/app/build.gradle <<'GRADLE'
+          android.signingConfigs.debug {
+              storeFile file('../../tools/isshin.keystore')
+              storePassword 'android'
+              keyAlias 'androiddebugkey'
+              keyPassword 'android'
+          }
+          GRADLE
           grep -q "versionName \"$v\"" android/app/build.gradle && ! grep -q "versionCode 1$" android/app/build.gradle
       - name: Build the APK
         working-directory: android
@@ -53,7 +60,8 @@ jobs:
       - name: Check that phones can update to it
         run: |
           tools=$(ls -d "$ANDROID_HOME"/build-tools/* | tail -1)
-          "$tools/apksigner" verify --print-certs isshin.apk | grep -q 940070a7feeede217564b49d915ddbf5851580468e0665cdeb331fa00fcef8fd
+          "$tools/apksigner" verify --print-certs isshin.apk | tee certificate.txt
+          grep -q 940070a7feeede217564b49d915ddbf5851580468e0665cdeb331fa00fcef8fd certificate.txt
       - uses: actions/upload-artifact@v4
         with:
           name: isshin-apk
